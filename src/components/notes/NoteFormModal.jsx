@@ -1,153 +1,223 @@
-import React, { useState, useEffect, useRef } from "react"
-import { X } from "lucide-react"
-import Modal from "./Modal.jsx"
-import Input from "../form/Input.jsx"
-import Select from "../form/Select.jsx"
-import TextArea from "../form/TextArea.jsx"
-import { SUBJECTS, SEMESTERS } from "../../data/noteLibrary.js"
-import { ACCEPT, detectType, validateFile, formatSize } from "../../utils/fileStore.js"
 
-// The same form is used for BOTH adding and editing a note.
-//   note = null      -> "Add" mode (empty form)
-//   note = {...}     -> "Edit" mode (form is pre-filled)
+import React, { useState, useEffect, useRef } from "react";
+import { X } from "lucide-react";
+import Modal from "./Modal.jsx";
+import Input from "../form/Input.jsx";
+import Select from "../form/Select.jsx";
+import TextArea from "../form/TextArea.jsx";
+import { SUBJECTS, SEMESTERS } from "../../data/noteLibrary.js";
+import {
+  ACCEPT,
+  detectType,
+  validateFile,
+  formatSize
+} from "../../utils/fileStore.js";
 
-// "All" is only for the filter bar, so we remove it from the form options
-const subjectOptions = SUBJECTS.filter((s) => s !== "All").map((s) => ({ value: s, label: s }))
-const semesterOptions = SEMESTERS.filter((s) => s !== "All").map((s) => ({ value: s, label: `Semester ${s}` }))
+import { required, minLength } from "../form/validation.js";
 
-const EMPTY_FORM = { title: "", subject: "", semester: "", tags: "", preview: "", content: "" }
+// Remove "All" from form options
+const subjectOptions = SUBJECTS
+  .filter((s) => s !== "All")
+  .map((s) => ({ value: s, label: s }));
 
-// "a, b, c"  ->  ["a", "b", "c"]
+const semesterOptions = SEMESTERS
+  .filter((s) => s !== "All")
+  .map((s) => ({ value: s, label: `Semester ${s}` }));
+
+const EMPTY_FORM = {
+  title: "",
+  subject: "",
+  semester: "",
+  tags: "",
+  preview: "",
+  content: ""
+};
+
+// Convert comma-separated tags into an array
 function splitTags(text) {
   return text
     .split(",")
     .map((tag) => tag.trim())
-    .filter((tag) => tag !== "")
+    .filter((tag) => tag !== "");
 }
 
+// Handle both adding and editing notes
 export default function NoteFormModal({ note, onSave, onClose }) {
-  // if we are editing, start with the note's values (everything is text inside a form)
+
   const [form, setForm] = useState(
     note
       ? {
-          title: note.title,
-          subject: note.subject,
-          semester: String(note.semester),
-          tags: note.tags.join(", "),
-          preview: note.preview,
-          content: note.content || "",
+          title: note.title || "",
+          subject: note.subject || "",
+          semester: note.semester != null ? String(note.semester) : "",
+          tags: Array.isArray(note.tags)
+            ? note.tags.join(", ")
+            : "",
+          preview: note.preview || "",
+          content: note.content || ""
         }
-      : EMPTY_FORM
-  )
-  const [errors, setErrors] = useState({})
+      : { ...EMPTY_FORM }
+  );
 
-  // ── file upload state ──
-  const [file, setFile] = useState(null) // a NEW file chosen in this form
-  const [removeOld, setRemoveOld] = useState(false) // editing: user removed the existing file
-  const [dragging, setDragging] = useState(false)
-  const fileInputRef = useRef(null)
+  const [errors, setErrors] = useState({});
 
-  // the file to show in the form: the new one, or the note's existing one
+  // File upload state
+  const [file, setFile] = useState(null);
+  const [removeOld, setRemoveOld] = useState(false);
+  const [dragging, setDragging] = useState(false);
+
+  const fileInputRef = useRef(null);
+  const titleRef = useRef(null);
+
+  // Show newly selected file or existing attachment
   const shownFile = file
     ? { name: file.name, size: file.size }
     : note?.attachment && !removeOld
-    ? note.attachment
-    : null
+      ? note.attachment
+      : null;
 
-  const chooseFile = (chosen) => {
-    if (!chosen) return
-    const problem = validateFile(chosen)
-    setErrors({ ...errors, file: problem })
-    if (!problem) setFile(chosen)
-  }
-
-  const clearFile = () => {
-    if (file) setFile(null) // drop the newly chosen file
-    else setRemoveOld(true) // or remove the file the note already had
-    setErrors({ ...errors, file: "" })
-  }
-
-  // useRef: lets us touch the real input element, here to focus it automatically
-  const titleRef = useRef(null)
+  // Focus title field when modal opens
   useEffect(() => {
-    titleRef.current.focus()
-  }, [])
+    titleRef.current?.focus();
+  }, []);
 
-  // one function handles every field, using the field's "name"
+  // Choose and validate a file
+  const chooseFile = (chosen) => {
+    if (!chosen) return;
+
+    const problem = validateFile(chosen);
+
+    setErrors((prev) => ({
+      ...prev,
+      file: problem || ""
+    }));
+
+    if (!problem) {
+      setFile(chosen);
+      setRemoveOld(false);
+    }
+  };
+
+  // Remove selected or existing file
+  const clearFile = () => {
+    if (file) {
+      setFile(null);
+    } else {
+      setRemoveOld(true);
+    }
+
+    setErrors((prev) => ({
+      ...prev,
+      file: ""
+    }));
+  };
+
+  // Handle all form fields
   const handleChange = (e) => {
-    const { name, value } = e.target
-    setForm({ ...form, [name]: value })
-    setErrors({ ...errors, [name]: "" }) // clear that field's error while typing
-  }
+    const { name, value } = e.target;
 
-  // check every field and collect error messages
+    setForm((prev) => ({
+      ...prev,
+      [name]: value
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: ""
+    }));
+  };
+
+  // Validate form
   const validate = () => {
-    const newErrors = {}
+    const newErrors = {};
 
-    // Title: required (shared validator) + minLength 3 (shared validator)
-    if (required(form.title)) newErrors.title = required(form.title)
-    else newErrors.title = minLength(3)(form.title)
+    const titleError =
+      required(form.title) ||
+      minLength(3)(form.title);
 
-    // Subject: must choose
-    if (form.subject === "") newErrors.subject = "Please choose a subject"
-    if (form.semester === "") newErrors.semester = "Please choose a semester"
+    if (titleError) {
+      newErrors.title = titleError;
+    }
 
-    // Preview: at least 10 characters
+    if (!form.subject) {
+      newErrors.subject = "Please choose a subject";
+    }
+
+    if (!form.semester) {
+      newErrors.semester = "Please choose a semester";
+    }
+
     if (form.preview.trim().length < 10) {
-      newErrors.preview = "Write a short summary (at least 10 characters)"
+      newErrors.preview =
+        "Write a short summary (at least 10 characters)";
     }
 
-    // Tags: max 5
     if (splitTags(form.tags).length > 5) {
-      newErrors.tags = "You can add a maximum of 5 tags"
+      newErrors.tags =
+        "You can add a maximum of 5 tags";
     }
 
-    return newErrors
-  }
+    return newErrors;
+  };
 
+  // Submit form
   const handleSubmit = (e) => {
-    e.preventDefault() // stop the page from reloading
+    e.preventDefault();
 
-    const foundErrors = validate()
-    setErrors(foundErrors)
+    const foundErrors = validate();
 
-    // if there is any error, stop here and do not save
-    if (Object.keys(foundErrors).length > 0) return
+    setErrors(foundErrors);
 
-    // everything is valid -> send clean data to the parent
+    if (Object.keys(foundErrors).length > 0) {
+      return;
+    }
+
     const data = {
       title: form.title.trim(),
       subject: form.subject,
       semester: Number(form.semester),
       tags: splitTags(form.tags),
-      preview: form.preview.trim(),
-    }
+      preview: form.preview.trim()
+    };
 
-    // what happened to the file? (undefined = nothing changed)
-    let fileChange
+    let fileChange;
+
+    // New file selected
     if (file) {
-      data.type = detectType(file) // PDF / PPT / DOCX / IMG, detected from the extension
-      data.attachment = { name: file.name, size: file.size }
-      fileChange = { file }
-    } else if (removeOld) {
-      data.type = "NOTE" // back to a plain written note
-      data.attachment = null
-      fileChange = { remove: true }
+      data.type = detectType(file);
+
+      data.attachment = {
+        name: file.name,
+        size: file.size
+      };
+
+      fileChange = { file };
     }
 
-    // The note text is written here only when ADDING a new note.
-    // When editing, the text is changed on the note page (auto-save editor),
-    // so we do not touch it here.
+    // Existing file removed
+    else if (removeOld) {
+      data.type = "NOTE";
+      data.attachment = null;
+
+      fileChange = { remove: true };
+    }
+
+    // Only send content while creating a new note.
+    // During editing, preserve the existing content.
     if (!note) {
-      data.content = form.content.trim()
+      data.content = form.content.trim();
     }
 
-    onSave(data, fileChange)
-  }
+    onSave(data, fileChange);
+  };
 
   return (
-    <Modal title={note ? "Edit note" : "Add a new note"} onClose={onClose}>
+    <Modal
+      title={note ? "Edit note" : "Add a new note"}
+      onClose={onClose}
+    >
       <form onSubmit={handleSubmit} noValidate>
+
         <Input
           label="Title"
           name="title"
@@ -159,6 +229,7 @@ export default function NoteFormModal({ note, onSave, onClose }) {
         />
 
         <div className="nf-row">
+
           <Select
             label="Subject"
             name="subject"
@@ -178,9 +249,11 @@ export default function NoteFormModal({ note, onSave, onClose }) {
             error={errors.semester}
             placeholder="Choose semester"
           />
+
         </div>
 
         <div className="nf-row">
+
           <Input
             label="Tags (comma separated)"
             name="tags"
@@ -189,11 +262,15 @@ export default function NoteFormModal({ note, onSave, onClose }) {
             error={errors.tags}
             placeholder="matrices, algebra"
           />
+
         </div>
 
-        {/* optional real file: PDF, PPT, DOCX or image */}
+        {/* File upload */}
         <div className="nf-field">
-          <label className="nf-label">Attach a file (optional)</label>
+
+          <label className="nf-label">
+            Attach a file (optional)
+          </label>
 
           <input
             ref={fileInputRef}
@@ -201,46 +278,77 @@ export default function NoteFormModal({ note, onSave, onClose }) {
             accept={ACCEPT}
             className="nf-file-input"
             onChange={(e) => {
-              chooseFile(e.target.files[0])
-              e.target.value = "" // lets the user pick the same file again
+              chooseFile(e.target.files[0]);
+              e.target.value = "";
             }}
           />
 
           {shownFile ? (
+
             <div className="nf-file-chip">
+
               <span>
-                {shownFile.name} <em>· {formatSize(shownFile.size)}</em>
+                {shownFile.name}
+                {" "}
+                <em>· {formatSize(shownFile.size)}</em>
               </span>
+
               <div className="nf-file-actions">
-                <button type="button" onClick={() => fileInputRef.current.click()}>
+
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                >
                   Replace
                 </button>
-                <button type="button" aria-label="Remove file" onClick={clearFile}>
+
+                <button
+                  type="button"
+                  aria-label="Remove file"
+                  onClick={clearFile}
+                >
                   <X size={14} />
                 </button>
+
               </div>
+
             </div>
+
           ) : (
+
             <div
-              className={`nf-drop ${dragging ? "dragging" : ""} ${errors.file ? "has-error" : ""}`}
-              onClick={() => fileInputRef.current.click()}
+              className={`nf-drop ${dragging ? "dragging" : ""} ${
+                errors.file ? "has-error" : ""
+              }`}
+              onClick={() => fileInputRef.current?.click()}
               onDragOver={(e) => {
-                e.preventDefault()
-                setDragging(true)
+                e.preventDefault();
+                setDragging(true);
               }}
               onDragLeave={() => setDragging(false)}
               onDrop={(e) => {
-                e.preventDefault()
-                setDragging(false)
-                chooseFile(e.dataTransfer.files[0])
+                e.preventDefault();
+                setDragging(false);
+                chooseFile(e.dataTransfer.files[0]);
               }}
             >
-              <strong>Choose a file or drag it here</strong>
-              <small>PDF, PPT, DOCX or image · max 10 MB</small>
+
+              <strong>
+                Choose a file or drag it here
+              </strong>
+
+              <small>
+                PDF, PPT, DOCX or image · max 10 MB
+              </small>
+
             </div>
+
           )}
 
-          {errors.file && <p className="nf-error">{errors.file}</p>}
+          {errors.file && (
+            <p className="nf-error">{errors.file}</p>
+          )}
+
         </div>
 
         <TextArea
@@ -253,7 +361,7 @@ export default function NoteFormModal({ note, onSave, onClose }) {
           rows={3}
         />
 
-        {/* the actual note text: only shown when adding a new note */}
+        {/* Note content only shown while adding */}
         {!note && (
           <TextArea
             label="Note content (optional, you can also write it later)"
@@ -266,14 +374,25 @@ export default function NoteFormModal({ note, onSave, onClose }) {
         )}
 
         <div className="nf-actions">
-          <button type="button" className="nl-btn" onClick={onClose}>
+
+          <button
+            type="button"
+            className="nl-btn"
+            onClick={onClose}
+          >
             Cancel
           </button>
-          <button type="submit" className="nl-btn primary">
+
+          <button
+            type="submit"
+            className="nl-btn primary"
+          >
             {note ? "Save changes" : "Add note"}
           </button>
+
         </div>
+
       </form>
     </Modal>
-  )
+  );
 }

@@ -1,5 +1,7 @@
-import { useCallback, useMemo } from "react"
+
+import { useCallback, useEffect, useMemo } from "react"
 import { useDispatch, useSelector } from "react-redux"
+
 import {
   addNote as addNoteAction,
   updateNote as updateNoteAction,
@@ -7,66 +9,145 @@ import {
   togglePin as togglePinAction,
   addRecentSearch as addRecentSearchAction,
   setRecentSearches as setRecentSearchesAction,
+  setNotes,
+  setNotesLoading,
+  setNotesError,
   selectNotes,
   selectPinnedIds,
   selectRecentSearches,
+  selectNotesStatus,
+  selectNotesError,
 } from "./notesSlice.js"
+
+import {
+  fetchNotes,
+  createNote,
+  updateNoteApi,
+  deleteNoteApi,
+} from "../api/notesApi.js"
+
 import { saveFile, removeFile } from "../utils/fileStore.js"
 
-// Same API as the old Context hook:  const { notes, addNote } = useNotes()
-// but now everything comes from the Redux store.
-//
-// Why a hook and not plain dispatch() in every component?
-//   - uploaded files live in IndexedDB (a side effect), and reducers must be pure,
-//     so addNote / updateNote / deleteNote also save or remove the file here.
 export function useNotes() {
   const dispatch = useDispatch()
+
   const notes = useSelector(selectNotes)
   const pinnedIds = useSelector(selectPinnedIds)
   const recentSearches = useSelector(selectRecentSearches)
+  const notesStatus = useSelector(selectNotesStatus)
+  const notesError = useSelector(selectNotesError)
 
-  // file (optional) = a real File chosen by the user; it is stored in IndexedDB
+  // Fetch notes from MySQL when the hook is first used.
+  useEffect(() => {
+    if (notesStatus !== "idle") return
+
+    const loadNotes = async () => {
+      try {
+        dispatch(setNotesLoading())
+
+        const databaseNotes = await fetchNotes()
+
+        dispatch(setNotes(databaseNotes))
+      } catch (error) {
+        console.error("Could not load notes:", error)
+        dispatch(setNotesError(error.message))
+      }
+    }
+
+    loadNotes()
+  }, [dispatch, notesStatus])
+
+  // CREATE a note in MySQL
   const addNote = useCallback(
-    (data, file) => {
-      const action = dispatch(addNoteAction(data))
-      const newNote = action.payload
-      if (file) saveFile(newNote.id, file).catch(console.error)
-      return newNote
+    async (data, file) => {
+      const createdNote = await createNote(data)
+
+      if (file) {
+        await saveFile(createdNote.id, file)
+      }
+
+      dispatch(addNoteAction(createdNote))
+
+      return createdNote
     },
     [dispatch]
   )
 
-  // fileChange (optional): { file } to attach / replace, { remove: true } to remove
+  // UPDATE a note in MySQL
   const updateNote = useCallback(
-    (id, data, fileChange) => {
-      if (fileChange?.file) saveFile(id, fileChange.file).catch(console.error)
-      if (fileChange?.remove) removeFile(id).catch(console.error)
-      dispatch(updateNoteAction(id, data))
+    async (id, data, fileChange) => {
+      const existingNote = notes.find((note) => note.id === id)
+
+      const attachment = fileChange?.remove
+        ? null
+        : fileChange?.file
+          ? {
+              name: fileChange.file.name,
+              size: fileChange.file.size,
+            }
+          : data.attachment ?? existingNote?.attachment ?? null
+const updatedNote = await updateNoteApi(id, {
+  ...existingNote,
+  ...data,
+  attachment,
+})
+
+      if (fileChange?.file) {
+        await saveFile(id, fileChange.file)
+      }
+
+      if (fileChange?.remove) {
+        await removeFile(id)
+      }
+
+      dispatch(updateNoteAction(id, updatedNote))
+
+      return updatedNote
     },
-    [dispatch]
+    [dispatch, notes]
   )
 
+  // DELETE a note from MySQL
   const deleteNote = useCallback(
-    (id) => {
+    async (id) => {
+      await deleteNoteApi(id)
+
       dispatch(deleteNoteAction(id))
-      removeFile(id).catch(console.error) // also delete its uploaded file, if any
+
+      await removeFile(id)
     },
     [dispatch]
   )
 
-  const togglePin = useCallback((id) => dispatch(togglePinAction(id)), [dispatch])
-  const addRecentSearch = useCallback((term) => dispatch(addRecentSearchAction(term)), [dispatch])
-  const setRecentSearches = useCallback((list) => dispatch(setRecentSearchesAction(list)), [dispatch])
+  // Pin / unpin stays in Redux
+  const togglePin = useCallback(
+    (id) => dispatch(togglePinAction(id)),
+    [dispatch]
+  )
 
-  // ── helpers ──
-  const getNoteById = useCallback((id) => notes.find((note) => note.id === id), [notes])
+  // Recent searches stay in Redux
+  const addRecentSearch = useCallback(
+    (term) => dispatch(addRecentSearchAction(term)),
+    [dispatch]
+  )
 
-  // "related" stores titles, so we look up the notes with those titles
+  const setRecentSearches = useCallback(
+    (list) => dispatch(setRecentSearchesAction(list)),
+    [dispatch]
+  )
+
+  // Find one note
+  const getNoteById = useCallback(
+    (id) => notes.find((note) => note.id === id),
+    [notes]
+  )
+
+  // Find related notes
   const getRelatedNotes = useCallback(
     (note) =>
       note.related
         .map((title) => notes.find((n) => n.title === title))
-        .filter((n) => n !== undefined), // remove titles that no longer exist
+        .filter((n) => n !== undefined),
     [notes]
   )
 
@@ -75,6 +156,8 @@ export function useNotes() {
       notes,
       pinnedIds,
       recentSearches,
+      notesStatus,
+      notesError,
       setRecentSearches,
       addNote,
       updateNote,
@@ -84,6 +167,20 @@ export function useNotes() {
       getNoteById,
       getRelatedNotes,
     }),
-    [notes, pinnedIds, recentSearches, setRecentSearches, addNote, updateNote, deleteNote, togglePin, addRecentSearch, getNoteById, getRelatedNotes]
+    [
+      notes,
+      pinnedIds,
+      recentSearches,
+      notesStatus,
+      notesError,
+      setRecentSearches,
+      addNote,
+      updateNote,
+      deleteNote,
+      togglePin,
+      addRecentSearch,
+      getNoteById,
+      getRelatedNotes,
+    ]
   )
 }

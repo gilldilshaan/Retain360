@@ -42,17 +42,27 @@ export default function NoteDetailPage() {
   const isPinned = pinnedIds.includes(note.id)
   const relatedNotes = getRelatedNotes(note)
 
-  const handleSave = (data, fileChange) => {
-    updateNote(note.id, data, fileChange)
-    showToast("Note updated")
+  const handleSave = async (data, fileChange) => {
+  try {
+    await updateNote(note.id, data, fileChange)
+    showToast("Note updated successfully")
     setEditing(false)
+  } catch (error) {
+    console.error("Could not update note:", error)
+    showToast(error.message || "Failed to update note")
   }
+}
 
-  const handleDelete = () => {
-    deleteNote(note.id)
-    showToast("Note deleted")
-    navigate("/notes") // the note is gone, so go back to the list
+const handleDelete = async () => {
+  try {
+    await deleteNote(note.id)
+    showToast("Note deleted successfully")
+    navigate("/notes")
+  } catch (error) {
+    console.error("Could not delete note:", error)
+    showToast(error.message || "Failed to delete note")
   }
+}
 
   return (
     <div className="note-detail">
@@ -101,7 +111,11 @@ export default function NoteDetailPage() {
         {note.attachment && <NoteAttachment key={note.id + note.attachment.name} note={note} />}
 
         {/* key={note.id} makes React create a fresh editor when we move to another note */}
-        <NoteEditor key={note.id} note={note} onSave={(content) => updateNote(note.id, { content })} />
+<NoteEditor
+  key={note.id}
+  note={note}
+  onSave={(content) => updateNote(note.id, { ...note, content })}
+/>
 
         {relatedNotes.length > 0 && (
           <div className="nd-related">

@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useCallback } from "react"
+import React, { useState, useEffect, useCallback, lazy, Suspense } from "react"
 import { Routes, Route, Navigate, Outlet, useLocation, useNavigate } from "react-router-dom"
 
 import Sidebar from "./components/Sidebar.jsx"
 import TopHeader from "./components/TopHeader.jsx"
 import KnowledgeMapPage from "./components/KnowledgeMapPage.jsx"
 import Dashboard from "./components/Dashboard.jsx"
-import NotesPage from "./components/NotesPage.jsx"
-import NoteDetailPage from "./components/NoteDetailPage.jsx"
+const NotesPage = lazy(() => import("./components/NotesPage.jsx"))
+const NoteDetailPage = lazy(() => import("./components/NoteDetailPage.jsx"))
 import SearchPage from "./components/SearchPage.jsx"
 import KnowledgeHealth from "./components/KnowledgeHealth.jsx"
 import SubjectsPage from "./components/SubjectsPage.jsx"
@@ -165,10 +165,17 @@ function AppContent() {
           />
 
           {/* nested routes: /notes shows the list, /notes/:noteId shows one note */}
-          <Route path="/notes" element={<Outlet />}>
-            <Route index element={<NotesPage />} />
-            <Route path=":noteId" element={<NoteDetailPage />} />
-          </Route>
+          <Route
+  path="/notes"
+  element={
+    <Suspense fallback={<div className="page-loading">Loading notes...</div>}>
+      <Outlet />
+    </Suspense>
+  }
+>
+  <Route index element={<NotesPage />} />
+  <Route path=":noteId" element={<NoteDetailPage />} />
+</Route>
 
           <Route
             path="/subjects"

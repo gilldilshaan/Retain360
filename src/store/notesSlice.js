@@ -1,5 +1,4 @@
 import { createSlice } from "@reduxjs/toolkit"
-import { NOTES } from "../data/noteLibrary.js"
 
 // Redux Toolkit slice = state + the functions (reducers) that change it.
 // It replaces the old NotesContext. It holds:
@@ -17,32 +16,14 @@ export const STORAGE_KEYS = {
   recentSearches: "retain360-recent",
 }
 
-const ONE_DAY = 24 * 60 * 60 * 1000
-
-// Sample notes say "3 weeks ago" (text). For sorting we need a real number.
-function textToTimestamp(text) {
-  const match = text.match(/(\d+)\s*(day|week|month)/)
-  if (!match) return Date.now()
-
-  const amount = Number(match[1])
-  let days = 1
-  if (match[2] === "week") days = 7
-  if (match[2] === "month") days = 30
-
-  return Date.now() - amount * days * ONE_DAY
-}
-
-const startingNotes = NOTES.map((note) => ({
-  ...note,
-  updatedAt: textToTimestamp(note.updated),
-}))
 
 const defaultState = {
-  notes: startingNotes,
+  notes: [],
   pinnedIds: [1, 6],
   recentSearches: ["matrix", "gradient descent", "eigenvalues"],
+  notesStatus: "idle",
+  notesError: null,
 }
-
 // read one saved value, or use the default when nothing is saved / it is broken
 function readSaved(key, fallback) {
   try {
@@ -57,9 +38,11 @@ function readSaved(key, fallback) {
 // used by store.js as the starting state
 export function loadNotesState() {
   return {
-    notes: readSaved(STORAGE_KEYS.notes, defaultState.notes),
+    notes: [],
     pinnedIds: readSaved(STORAGE_KEYS.pinnedIds, defaultState.pinnedIds),
     recentSearches: readSaved(STORAGE_KEYS.recentSearches, defaultState.recentSearches),
+    notesStatus: "idle",
+    notesError: null,
   }
 }
 
@@ -67,6 +50,24 @@ const notesSlice = createSlice({
   name: "notes",
   initialState: defaultState,
   reducers: {
+        // Replace Redux notes with notes fetched from MySQL
+    setNotes(state, action) {
+      state.notes = action.payload
+      state.notesStatus = "succeeded"
+      state.notesError = null
+    },
+
+    // Track API loading state
+    setNotesLoading(state) {
+      state.notesStatus = "loading"
+      state.notesError = null
+    },
+
+    // Store an API error if fetching fails
+    setNotesError(state, action) {
+      state.notesStatus = "failed"
+      state.notesError = action.payload
+    },
     // ── CREATE ──
     // "prepare" builds the payload BEFORE the reducer runs, so the reducer stays pure
     // (Date.now() is not pure) and the component gets the new note back from dispatch().
@@ -138,11 +139,23 @@ const notesSlice = createSlice({
   },
 })
 
-export const { addNote, updateNote, deleteNote, togglePin, addRecentSearch, setRecentSearches } = notesSlice.actions
+export const {
+  setNotes,
+  setNotesLoading,
+  setNotesError,
+  addNote,
+  updateNote,
+  deleteNote,
+  togglePin,
+  addRecentSearch,
+  setRecentSearches,
+} = notesSlice.actions
 
 // ── selectors (small functions that read from the state) ──
 export const selectNotes = (state) => state.notes.notes
 export const selectPinnedIds = (state) => state.notes.pinnedIds
 export const selectRecentSearches = (state) => state.notes.recentSearches
+export const selectNotesStatus = (state) => state.notes.notesStatus
+export const selectNotesError = (state) => state.notes.notesError
 
 export default notesSlice.reducer

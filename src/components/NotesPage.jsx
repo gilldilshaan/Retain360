@@ -111,25 +111,39 @@ export default function NotesPage() {
   }
 
   // called by the form after validation passes
-  const handleSave = (data, fileChange) => {
-    if (noteToEdit) {
-      updateNote(noteToEdit.id, data, fileChange)
-      showToast("Note updated")
-    } else {
-      const created = addNote(data, fileChange?.file)
-      showToast("Note added. Start writing!")
-      closeForm()
-      navigate(`/notes/${created.id}`) // open the new note so the user can write in it
-      return
+ 
+  const handleSave = async (data, fileChange) => {
+    try {
+      if (noteToEdit) {
+        await updateNote(noteToEdit.id, data, fileChange)
+        showToast("Note updated successfully")
+        closeForm()
+      } else {
+        const created = await addNote(data, fileChange?.file)
+
+        showToast("Note added successfully")
+        closeForm()
+        navigate(`/notes/${created.id}`)
+      }
+    } catch (error) {
+      console.error("Could not save note:", error)
+      showToast(error.message || "Failed to save note")
     }
-    closeForm()
   }
 
-  const handleDeleteConfirmed = () => {
-    deleteNote(noteToDelete.id)
-    showToast("Note deleted")
-    setNoteToDelete(null)
-    setSelectedId(null)
+
+  
+  const handleDeleteConfirmed = async () => {
+    try {
+      await deleteNote(noteToDelete.id)
+
+      showToast("Note deleted successfully")
+      setNoteToDelete(null)
+      setSelectedId(null)
+    } catch (error) {
+      console.error("Could not delete note:", error)
+      showToast(error.message || "Failed to delete note")
+    }
   }
 
   return (
