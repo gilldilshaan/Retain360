@@ -23,6 +23,8 @@
 
 - [The Idea](#the-idea)
 - [Quick Start](#quick-start)
+- [Testing](#testing)
+- [Build & Deployment](#build--deployment)
 - [60-Second Demo Script](#60-second-demo-script)
 - [What Makes It Interactive](#what-makes-it-interactive)
 - [Architecture](#architecture)
@@ -60,7 +62,39 @@ npm install
 npm run dev        # → http://localhost:5173
 ```
 
-That's it. No `.env`, no database, no API keys — every byte of data lives in [`src/data/`](src/data).
+The concept data lives in [`src/data/`](src/data). The Notes module talks to the REST API in [`backend/`](backend) (`cd backend && npm install && npm start`), and the Search page pulls concept summaries from the public Wikipedia REST API.
+
+---
+
+## Testing
+
+Tests use **Vitest + React Testing Library** (Jest-compatible API, jsdom environment).
+
+```bash
+npm test           # watch mode
+npm run test:run   # run once (CI)
+```
+
+| Test file | Type | What it checks |
+|---|---|---|
+| `src/components/__tests__/SearchPage.test.jsx` | UI / integration | controlled input, debounce, `?q=` URL sync, empty state, clear filters |
+| `src/components/__tests__/Dashboard.test.jsx` | UI / integration | stats, revision tabs (`aria-selected`), navigation, callbacks, NaN guard |
+| `src/context/__tests__/AppContext.test.jsx` | unit + integration | `deriveStatus`, provider guard, review +14 (capped at 100), `goToConcept` |
+| `src/components/search/__tests__/ConceptSummary.test.jsx` | async UI | REST states: loading, success, empty (404), error + retry (fetch mocked) |
+| `src/components/notes/__tests__/*` | unit / UI | note editor, note form validation |
+
+---
+
+## Build & Deployment
+
+```bash
+npm run build      # production build -> dist/ (lazy pages are split into separate chunks)
+npm run preview    # serve dist/ locally
+```
+
+**Vercel:** import the GitHub repo -> framework preset **Vite** -> deploy. `vercel.json` rewrites every path to `index.html`, so deep links like `/search?q=sql` or `/notes/3` work after a refresh.
+
+**Environment variables:** copy `.env.example`. Set `VITE_API_URL` in Vercel (Settings -> Environment Variables) to the deployed backend URL. Without it, the Notes API defaults to `http://localhost:5001`.
 
 ---
 
