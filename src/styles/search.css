@@ -168,3 +168,27 @@
   color: var(--charcoal);
   opacity: 0.75;
 }
+
+/* ── Quick reference card (Wikipedia REST API) ── */
+.concept-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 720px;
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+}
+.concept-summary .cs-extract {
+  line-height: 1.55;
+}
+.concept-summary .cs-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+@media (max-width: 640px) {
+  .concept-summary {
+    padding: 0.85rem;
+  }
+}

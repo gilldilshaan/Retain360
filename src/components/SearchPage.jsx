@@ -4,6 +4,7 @@ import { notes } from "../data/notes.js"
 import { semesters, subjectOf } from "../data/subjects.js"
 import { useApp } from "../context/AppContext.jsx"
 import useDebounce from "../hooks/useDebounce.js"
+import ConceptSummary from "./search/ConceptSummary.jsx"
 
 const SUGGESTIONS = ["Neural Networks", "Matrices", "SQL", "Recursion"]
 export const SEARCH_DEBOUNCE_MS = 300
@@ -222,6 +223,11 @@ export default function SearchPage(props = {}) {
             ))}
           </ul>
         </>
+      )}
+
+      {/* Third-party REST API: summary of the best-matching concept (only when the user typed a query) */}
+      {q && conceptResults.length > 0 && (
+        <ConceptSummary key={conceptResults[0].id} conceptName={conceptResults[0].name} />
       )}
 
       {noteResults.length > 0 && (
