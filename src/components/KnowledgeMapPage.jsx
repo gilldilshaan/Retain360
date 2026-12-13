@@ -34,37 +34,21 @@ export default function KnowledgeMapPage({
   viewRef,
   onRefresh,
   selectedId,
-  setSelectedId,
+  setSelectedId: setSelectedIdProp,
   hoveredId,
   setHoveredId,
 }) {
   const {
     bookmarkedIds,
     masteredIds,
-<<<<<<< HEAD
     bookmarkConcept,
     unbookmarkConcept,
-=======
-    // selectedId is already a prop from App; useConcepts provides the Redux version,
-    // but we keep the prop as the primary source of truth for graph selection.
-    // bookConcept/unbookConcept etc. are the new Redux actions.
-    bookConcept,
-    unbookConcept,
->>>>>>> 4ff83ee (Update knowledge page components)
     masterConcept,
     unmasterConcept,
     selectConcept,
   } = useConcepts()
 
-<<<<<<< HEAD
   // Local UI state for graph interactions.
-=======
-  // Helper: check if a concept is bookmarked or mastered from Redux
-  const isBookmarked = (id) => bookmarkedIds.includes(id)
-  const isMastered = (id) => masteredIds.includes(id)
-
-  // Keep original filter/search state from props, with local state for toggle
->>>>>>> 4ff83ee (Update knowledge page components)
   const [localSearchOpen, setLocalSearchOpen] = useState(searchOpen)
   const [localSemesterFilter, setLocalSemesterFilter] =
     useState(semesterFilter)
@@ -73,8 +57,6 @@ export default function KnowledgeMapPage({
   const [localShowPrerequisites, setLocalShowPrerequisites] =
     useState(showPrerequisites)
   const [localShowRelated, setLocalShowRelated] = useState(showRelated)
-  const [selectedId, setSelectedIdState] = useState(null)
-  const [hoveredId, setHoveredId] = useState(null)
 
   // Keep local controls synchronized with App props.
   useEffect(() => {
@@ -113,9 +95,9 @@ export default function KnowledgeMapPage({
     return () => window.removeEventListener("keydown", onKey)
   }, [])
 
-  // Synchronize graph selection with Redux.
+  // Selection lives in App (prop); also mirror it into Redux.
   const setSelectedId = (id) => {
-    setSelectedIdState(id)
+    setSelectedIdProp(id)
     if (id) {
       selectConcept(id)
     }
