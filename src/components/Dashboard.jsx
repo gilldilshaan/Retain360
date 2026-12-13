@@ -23,7 +23,10 @@ export default function Dashboard(props = {}) {
   const stats = useMemo(() => {
     const total = conceptsLive.length
     const fading = conceptsLive.filter((c) => c.status === "fading").length
-    const health = Math.round(conceptsLive.reduce((sum, c) => sum + c.retention, 0) / total)
+    // Guard against dividing by zero when there are no concepts yet (would show "NaN%")
+    const health = total
+      ? Math.round(conceptsLive.reduce((sum, c) => sum + c.retention, 0) / total)
+      : 0
     return { total, fading, health }
   }, [conceptsLive])
 
