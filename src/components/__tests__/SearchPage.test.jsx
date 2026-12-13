@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest"
 import { render, screen, fireEvent, act, cleanup } from "@testing-library/react"
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom"
 import SearchPage, { SEARCH_DEBOUNCE_MS } from "../SearchPage.jsx"
@@ -37,9 +37,15 @@ function typeAndWait(text) {
 }
 
 describe("SearchPage", () => {
+  // SearchPage shows a Wikipedia summary card -> never hit the real network in tests
+  beforeEach(() => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 404, json: async () => ({}) }))
+  })
+
   afterEach(() => {
     cleanup()
     vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
   it("shows the welcome empty state before the user searches", () => {
@@ -112,5 +118,13 @@ describe("SearchPage", () => {
     typeAndWait("Matrices")
     fireEvent.click(screen.getAllByRole("button", { name: /^Matrices/ })[0])
     expect(onExplore).toHaveBeenCalledWith("matrices")
+  })
+
+  it("shows the quick-reference card for the top concept only when a query is typed", () => {
+    vi.useFakeTimers()
+    renderSearch()
+    expect(screen.queryByLabelText(/Quick reference for/)).not.toBeInTheDocument()
+    typeAndWait("Matrices")
+    expect(screen.getByLabelText("Quick reference for Matrices")).toBeInTheDocument()
   })
 })
