@@ -1,6 +1,4 @@
-/* == memory page · knowledge health experience == */
 
-/* ── contextual lead under the header ── */
 .mem-lead {
   margin: 0;
   max-width: 640px;
@@ -27,7 +25,6 @@
   gap: 18px;
 }
 
-/* shared section headers (non-card sections sit straight on the paper) */
 .mem-section-head {
   display: flex;
   align-items: baseline;
@@ -115,7 +112,6 @@
 .mem-hstat-label { font-size: 10px; font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase; }
 .mem-hstat-range { font-family: var(--mono); font-size: 10px; color: var(--ink-soft); }
 
-/* ═══ 2 · knowledge by subject ═════════════════════════ */
 .mem-subject-list {
   list-style: none;
   margin: 0;
@@ -147,7 +143,6 @@
 .mem-subject-count { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.06em; color: var(--ink-soft); }
 .mem-subject-pct { font-size: 15px; text-align: right; }
 
-/* ═══ 3 · concepts losing strength ═════════════════════ */
 .mem-fade-list {
   list-style: none;
   margin: 0;
@@ -197,7 +192,6 @@
 }
 .mem-btn-sm { padding: 6px 13px; font-size: 12px; }
 
-/* ═══ 4 · why this matters ═════════════════════════════ */
 .mem-focus {
   grid-column: span 5;
   display: flex;
@@ -245,7 +239,6 @@
 }
 .mem-ghost:hover { background: rgba(241, 228, 204, 0.12); }
 
-/* ═══ 5 · recommended reviews ══════════════════════════ */
 .mem-rec-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -276,7 +269,6 @@
 .mem-link { font-size: 12px; font-weight: 600; color: var(--sage-deep); }
 .mem-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* ═══ 6 · retention trend ══════════════════════════════ */
 .mem-trend,
 .mem-revision {
   background: var(--paper-soft);
@@ -323,7 +315,6 @@
 }
 .mem-trend-note { margin: 10px 0 0; font-size: 10.5px; color: var(--ink-soft); }
 
-/* ═══ 7 · recent revision ══════════════════════════════ */
 .mem-review-list {
   list-style: none;
   margin: 0;
@@ -351,7 +342,7 @@
   color: var(--ink-soft);
 }
 
-/* ═══ responsive ═══════════════════════════════════════ */
+
 @media (max-width: 1080px) {
   .mem-grid > * { grid-column: span 12; }
   .mem-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }

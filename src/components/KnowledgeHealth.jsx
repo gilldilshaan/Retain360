@@ -1,9 +1,9 @@
 import React, { useMemo } from "react"
 import { subjects, subjectOf } from "../data/subjects.js"
-import { useApp } from "../context/AppContext.jsx"
-import MemoryReviewPlanner from "./memoryreviewplanner.jsx"
+import MemoryInsights from "./memory/MemoryInsights.jsx"
+import MemoryReviewPlanner from "./MemoryReviewPlanner.jsx"
 
-// ── simple retention thresholds (same logic as RetentionIndicator) ──
+//simple retention thresholds (same logic as RetentionIndicator)
 const statusOf = (retention) =>
   retention >= 75 ? "strong" : retention >= 55 ? "steady" : "fading"
 
@@ -39,18 +39,15 @@ function MemMeter({ value, low }) {
   )
 }
 
-export default function KnowledgeHealth(props = {}) {
-  let context = null
-  try {
-    context = useApp()
-  } catch {
-    context = null
-  }
-  const conceptsLive = props.conceptsLive ?? context?.conceptsLive ?? []
-  const activities = props.activities ?? context?.activities ?? []
-  const onSelectConcept = props.onSelectConcept ?? context?.goToConcept
-  const onRefresh = props.onRefresh ?? context?.setRefreshId
-  const onOpenSubject = props.onOpenSubject
+export default function KnowledgeHealth({
+  conceptsLive,
+  activities = [],
+  onSelectConcept,
+  onRefresh,
+  onOpenSubject,
+  onAdjustRetention,
+}) {
+  // every number below is derived from the live concept list 
   const report = useMemo(() => {
     const total = conceptsLive.length
     const avg = Math.round(conceptsLive.reduce((s, c) => s + c.retention, 0) / total)
@@ -132,9 +129,9 @@ export default function KnowledgeHealth(props = {}) {
         {report.weakening.length} concepts may need attention before they become
         prerequisites again.
       </p>
-        <MemoryReviewPlanner />
+         <MemoryReviewPlanner />
       <div className="mem-grid">
-        {/* ── 1 · overall knowledge health ── */}
+    
         <section className="panel-card mem-health">
           <span className="micro">Overall Knowledge Health</span>
           <span className="mem-health-value serif">{report.avg}%</span>
@@ -170,7 +167,7 @@ export default function KnowledgeHealth(props = {}) {
           </div>
         </section>
 
-        {/* ── 2 · knowledge by subject ── */}
+        {/* knowledge by subject */}
         <section className="mem-subjects">
           <header className="mem-section-head">
             <span className="micro">Knowledge by Subject</span>
@@ -181,7 +178,7 @@ export default function KnowledgeHealth(props = {}) {
                 <button
                   type="button"
                   className="mem-subject-row"
-                  onClick={() => onOpenSubject && onOpenSubject(s.id)}
+                  onClick={() => onOpenSubject(s.id)}
                   title={`Open ${s.name} in the Knowledge Web`}
                 >
                   <span className="mem-subject-name">
@@ -250,7 +247,7 @@ export default function KnowledgeHealth(props = {}) {
           )}
         </section>
 
-        {/* ── 4 · why this matters ── */}
+        {/* why this matters */}
         {focus && (
           <section className="mem-focus">
             <span className="micro mem-focus-label">Why This Matters</span>
@@ -339,7 +336,7 @@ export default function KnowledgeHealth(props = {}) {
           )}
         </section>
 
-        {/* ── 6 + 7 · trend and recent revision ── */}
+        {/* trend and recent revision*/}
         <div className="mem-side">
           <section className="mem-trend">
             <header className="mem-section-head">
@@ -386,6 +383,15 @@ export default function KnowledgeHealth(props = {}) {
           </section>
         </div>
       </div>
+
+      <MemoryInsights
+        conceptsLive={conceptsLive}
+        activities={activities}
+        onSelectConcept={onSelectConcept}
+        onRefresh={onRefresh}
+        onAdjustRetention={onAdjustRetention}
+      />
+
     </div>
   )
 }
