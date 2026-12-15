@@ -480,3 +480,6 @@ self-clears → Dashboard activity list grows. Six re-renders from one setState 
 
 
 </div>
+## Memory Review Planner
+
+Retain360 helps students strengthen long-term knowledge retention through spaced repetition, concept review, and progress tracking.
