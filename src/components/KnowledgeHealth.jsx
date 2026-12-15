@@ -1,6 +1,7 @@
 import React, { useMemo } from "react"
 import { subjects, subjectOf } from "../data/subjects.js"
 import { useApp } from "../context/AppContext.jsx"
+import MemoryReviewPlanner from "./memoryreviewplanner.jsx"
 
 // ── simple retention thresholds (same logic as RetentionIndicator) ──
 const statusOf = (retention) =>
@@ -131,7 +132,7 @@ export default function KnowledgeHealth(props = {}) {
         {report.weakening.length} concepts may need attention before they become
         prerequisites again.
       </p>
-
+        <MemoryReviewPlanner />
       <div className="mem-grid">
         {/* ── 1 · overall knowledge health ── */}
         <section className="panel-card mem-health">
