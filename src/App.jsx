@@ -7,12 +7,14 @@ import KnowledgeMapPage from "./components/KnowledgeMapPage.jsx"
 import Dashboard from "./components/Dashboard.jsx"
 const NotesPage = lazy(() => import("./components/NotesPage.jsx"))
 const NoteDetailPage = lazy(() => import("./components/NoteDetailPage.jsx"))
-import SearchPage from "./components/SearchPage.jsx"
-import KnowledgeHealth from "./components/KnowledgeHealth.jsx"
-import SubjectsPage from "./components/SubjectsPage.jsx"
+// Code splitting: these pages are only downloaded when the user first opens them.
+// Dashboard + Knowledge Web stay eager because they are the first screens people see.
+const SearchPage = lazy(() => import("./components/SearchPage.jsx"))
+const KnowledgeHealth = lazy(() => import("./components/KnowledgeHealth.jsx"))
+const SubjectsPage = lazy(() => import("./components/SubjectsPage.jsx"))
+const ProfilePage = lazy(() => import("./components/ProfilePage.jsx"))
 import RefreshModal from "./components/RefreshModal.jsx"
 import LandingPage from "./components/LandingPage.jsx"
-import ProfilePage from "./components/ProfilePage.jsx"
 
 import { conceptsById } from "./data/concepts.js"
 import { AppProvider, useApp } from "./context/AppContext.jsx"
@@ -120,6 +122,8 @@ function AppContent() {
           notifications={notifications}
         />
 
+        {/* One Suspense boundary for every lazy page; shows a fallback while its chunk loads */}
+        <Suspense fallback={<div className="page-loading" role="status">Loading page…</div>}>
         <Routes>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route
@@ -202,6 +206,7 @@ function AppContent() {
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
+        </Suspense>
       </main>
 
       {refreshId && (

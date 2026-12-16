@@ -1,21 +1,39 @@
-import React, { useMemo, useState } from "react"
+import React, { useEffect, useMemo, useState } from "react"
+import { useSearchParams } from "react-router-dom"
 import { notes } from "../data/notes.js"
 import { semesters, subjectOf } from "../data/subjects.js"
 import { useApp } from "../context/AppContext.jsx"
+import useDebounce from "../hooks/useDebounce.js"
+import ConceptSummary from "./search/ConceptSummary.jsx"
 
 const SUGGESTIONS = ["Neural Networks", "Matrices", "SQL", "Recursion"]
+export const SEARCH_DEBOUNCE_MS = 300
 
 export default function SearchPage(props = {}) {
   const context = useApp()
   const conceptsLiveById = props.conceptsLiveById ?? context.conceptsLiveById
   const onExplore = props.onExplore ?? context.goToConcept
-  const [query, setQuery] = useState("")
+  // The URL (?q=) is the starting value, so a search can be shared or bookmarked.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [query, setQuery] = useState(() => searchParams.get("q") ?? "")
+  // Filtering waits until the user stops typing for SEARCH_DEBOUNCE_MS.
+  const debouncedQuery = useDebounce(query, SEARCH_DEBOUNCE_MS)
   const [scope, setScope] = useState("all")
   const [semester, setSemester] = useState("all")
   const [statusFilter, setStatusFilter] = useState("all")
   const [sortBy, setSortBy] = useState("relevance")
 
-  const q = query.trim().toLowerCase()
+  const q = debouncedQuery.trim().toLowerCase()
+
+  // Keep ?q= in the address bar in sync with the debounced query.
+  useEffect(() => {
+    const trimmed = debouncedQuery.trim()
+    if ((searchParams.get("q") ?? "") === trimmed) return
+    const next = new URLSearchParams(searchParams)
+    if (trimmed) next.set("q", trimmed)
+    else next.delete("q")
+    setSearchParams(next, { replace: true })
+  }, [debouncedQuery, searchParams, setSearchParams])
   const hasActiveFilter = Boolean(q || semester !== "all" || statusFilter !== "all")
   const canResetFilters = Boolean(q || scope !== "all" || semester !== "all" || statusFilter !== "all" || sortBy !== "relevance")
 
@@ -158,7 +176,7 @@ export default function SearchPage(props = {}) {
         <div className="search-summary-row">
           <p className="results-count micro">
             {total} result{total !== 1 ? "s" : ""}
-            {query.trim() && ` for “${query.trim()}”`}
+            {q && ` for “${debouncedQuery.trim()}”`}
             {semester !== "all" && ` · SEM ${semester}`}
             {statusFilter !== "all" && ` · ${statusFilter.charAt(0).toUpperCase() + statusFilter.slice(1)}`}
             {sortBy !== "relevance" && ` · ${sortBy === "name-asc" ? "A–Z" : sortBy === "retention-asc" ? "Lowest Retention" : "Highest Retention"}`}
@@ -205,6 +223,11 @@ export default function SearchPage(props = {}) {
             ))}
           </ul>
         </>
+      )}
+
+      {/* Third-party REST API: summary of the best-matching concept (only when the user typed a query) */}
+      {q && conceptResults.length > 0 && (
+        <ConceptSummary key={conceptResults[0].id} conceptName={conceptResults[0].name} />
       )}
 
       {noteResults.length > 0 && (
