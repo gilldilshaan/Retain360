@@ -5,8 +5,8 @@ import { relatedChainIds } from "../data/connections.js"
 
 const NODE_W = 196
 const NODE_H = 62
-const WORLD_W = 1320
-const WORLD_H = 1050
+const WORLD_W = 1480
+const WORLD_H = 1100
 
 // Subtle vertical separators let the eye read foundation → advanced
 // without boxing every semester.
@@ -14,11 +14,11 @@ const BANDS = [
   { label: "SEM 1", sub: "FOUNDATIONS", x: 205, sepX: 355 },
   { label: "SEM 2", sub: "CORE COMPUTING", x: 505, sepX: 655 },
   { label: "SEM 3", sub: "SYSTEMS + AI", x: 810, sepX: 1000 },
-  { label: "SEM 4", sub: "ADVANCED", x: 1240, sepX: 1300 },
+  { label: "SEM 4", sub: "ADVANCED", x: 1338, sepX: 1460 },
 ]
 
-const BOUNDS = { minX: 40, minY: 20, maxX: 1290, maxY: 1050 }
-const MIN_SCALE = 0.22
+const BOUNDS = { minX: 100, minY: 20, maxX: 1460, maxY: 1080 }
+const MIN_SCALE = 0.2
 const MAX_SCALE = 2.6
 
 const dotColor = (status) =>
@@ -49,18 +49,21 @@ export default function KnowledgeGraph({
   const [panning, setPanning] = useState(false)
 
   // drag + multi-touch pinch bookkeeping live in refs so re-renders never interrupt gestures
-  const drag = useRef({ active: false, pointerId: null, startX: 0, startY: 0, baseTx: 0, baseTy: 0, moved: 0 })
+  const drag = useRef({ active: false, pointerId: null, startX: 0, startY: 0, baseTx: 0, baseTy: 0, moved: 0, captured: false })
   const pointers = useRef(new Map())
   const pinch = useRef(null)
+  const userMovedRef = useRef(false)
+  const suppressClickUntilRef = useRef(0)
 
   /* ── fit to viewport ── */
-  const fit = useCallback(() => {
+  const fit = useCallback((resetUserMoved = true) => {
     const el = areaRef.current
     const vw = el?.clientWidth || 900
     const vh = el?.clientHeight || 640
     const bw = BOUNDS.maxX - BOUNDS.minX
     const bh = BOUNDS.maxY - BOUNDS.minY
     const s = Math.max(MIN_SCALE, Math.min(vw / bw, vh / bh) * 0.96)
+    if (resetUserMoved) userMovedRef.current = false
     setView({
       s,
       tx: (vw - bw * s) / 2 - BOUNDS.minX * s,
@@ -70,19 +73,38 @@ export default function KnowledgeGraph({
 
   useEffect(() => {
     fit()
-    let lastWidth = window.innerWidth
-    const onResize = () => {
-      if (Math.abs(window.innerWidth - lastWidth) > 40) {
-        lastWidth = window.innerWidth
-        fit()
+    const el = areaRef.current
+    let lastWidth = el?.clientWidth || window.innerWidth
+    let lastHeight = el?.clientHeight || window.innerHeight
+
+    const handleResize = () => {
+      const nextW = el?.clientWidth || window.innerWidth
+      const nextH = el?.clientHeight || window.innerHeight
+      if (Math.abs(nextW - lastWidth) > 20 || (!userMovedRef.current && Math.abs(nextH - lastHeight) > 20)) {
+        lastWidth = nextW
+        lastHeight = nextH
+        if (!userMovedRef.current) {
+          fit(false)
+        }
       }
     }
-    window.addEventListener("resize", onResize)
-    return () => window.removeEventListener("resize", onResize)
+
+    let observer
+    if (el && typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(handleResize)
+      observer.observe(el)
+    }
+
+    window.addEventListener("resize", handleResize)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener("resize", handleResize)
+    }
   }, [fit])
 
   /* ── cursor-anchored zoom ── */
   const zoomAt = useCallback((px, py, factor) => {
+    userMovedRef.current = true
     setView((prev) => {
       const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, prev.s * factor))
       if (next === prev.s) return prev
@@ -120,11 +142,15 @@ export default function KnowledgeGraph({
     const el = areaRef.current
     const vw = el?.clientWidth || 900
     const vh = el?.clientHeight || 640
-    setView((prev) => ({
-      ...prev,
-      tx: vw / 2 - (pos.x + NODE_W / 2) * prev.s,
-      ty: vh / 2 - (pos.y + NODE_H / 2) * prev.s,
-    }))
+    userMovedRef.current = true
+    setView((prev) => {
+      const targetScale = vw < 640 ? Math.max(prev.s, 0.68) : prev.s
+      return {
+        s: targetScale,
+        tx: vw / 2 - (pos.x + NODE_W / 2) * targetScale,
+        ty: vh / 2 - (pos.y + NODE_H / 2) * targetScale,
+      }
+    })
   }, [])
 
   /* ── imperative controls for the toolbar ── */
@@ -133,10 +159,10 @@ export default function KnowledgeGraph({
     viewRef.current = {
       zoomIn: () => zoomAroundCenter(1.28),
       zoomOut: () => zoomAroundCenter(1 / 1.28),
-      fit,
+      fit: () => fit(true),
       reset: () => {
         onClear?.()
-        fit()
+        fit(true)
       },
       focusOn,
     }
@@ -145,6 +171,7 @@ export default function KnowledgeGraph({
   /* ── drag to pan & two-finger pinch to zoom ── */
   const onPointerDown = (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return
+    if (e.target.closest?.(".node-action-btn")) return
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
 
     if (pointers.current.size === 2) {
@@ -157,15 +184,14 @@ export default function KnowledgeGraph({
           midY: (p1.y + p2.y) / 2 - rect.top,
         }
       }
+      userMovedRef.current = true
       drag.current.active = false
       setPanning(false)
       return
     }
 
-    // Only start a pan when the empty canvas itself is pressed. If a node
-    // (or anything inside it) is the target, let that element keep the
-    // pointer — capturing it here swallows its click so nodes never select.
-    if (e.target !== canvasRef.current && e.target !== areaRef.current) return
+    // Track start position without capturing immediately so taps on nodes still fire click;
+    // once movement exceeds 6px, capture pointer and pan smoothly from anywhere.
     drag.current = {
       active: true,
       pointerId: e.pointerId,
@@ -174,9 +200,8 @@ export default function KnowledgeGraph({
       baseTx: view.tx,
       baseTy: view.ty,
       moved: 0,
+      captured: false,
     }
-    setPanning(true)
-    e.currentTarget.setPointerCapture?.(e.pointerId)
   }
 
   const onPointerMove = (e) => {
@@ -213,7 +238,16 @@ export default function KnowledgeGraph({
     if (!drag.current.active || drag.current.pointerId !== e.pointerId) return
     const dx = e.clientX - drag.current.startX
     const dy = e.clientY - drag.current.startY
-    drag.current.moved = Math.abs(dx) + Math.abs(dy)
+    const dist = Math.hypot(dx, dy)
+    if (dist <= 6 && !drag.current.captured) return
+
+    if (!drag.current.captured) {
+      drag.current.captured = true
+      userMovedRef.current = true
+      setPanning(true)
+      areaRef.current?.setPointerCapture?.(e.pointerId)
+    }
+    drag.current.moved = dist
     setView((prev) => ({ ...prev, tx: drag.current.baseTx + dx, ty: drag.current.baseTy + dy }))
   }
 
@@ -223,7 +257,11 @@ export default function KnowledgeGraph({
       pinch.current = null
     }
     if (drag.current.pointerId === e.pointerId || pointers.current.size === 0) {
+      if (drag.current.moved > 6) {
+        suppressClickUntilRef.current = Date.now() + 80
+      }
       drag.current.active = false
+      drag.current.captured = false
       setPanning(false)
     }
   }
@@ -273,10 +311,10 @@ export default function KnowledgeGraph({
         aria-label="Knowledge graph"
         onClick={(e) => {
           // a drag should not clear the selection
-          if (drag.current.moved > 5) return
+          if (Date.now() < suppressClickUntilRef.current || drag.current.moved > 6) return
           if (e.target === e.currentTarget) onClear?.()
         }}
-        onDoubleClick={fit}
+        onDoubleClick={() => fit(true)}
         style={{
           width: WORLD_W,
           height: WORLD_H,
@@ -328,7 +366,10 @@ export default function KnowledgeGraph({
               selected={isSelected}
               highlighted={Boolean(chainIds) && inChain && !isSelected}
               dimmed={Boolean(chainIds) && !inChain}
-              onSelect={() => onSelect(concept.id)}
+              onSelect={() => {
+                if (Date.now() < suppressClickUntilRef.current) return
+                onSelect(concept.id)
+              }}
               onHover={() => onHover(concept.id)}
               onLeave={() => onHover(null)}
               bookmarkedIds={bookmarkedIds}
@@ -348,7 +389,9 @@ export default function KnowledgeGraph({
         <span className="zoom-hint">drag to pan · scroll to zoom · double-click to fit</span>
       </div>
 
-      {hoveredConcept && <GraphTooltip concept={hoveredConcept} view={view} />}
+      {hoveredConcept && hoveredConcept.id !== selectedId && (
+        <GraphTooltip concept={hoveredConcept} view={view} />
+      )}
     </div>
   )
 }
