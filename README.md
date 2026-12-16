@@ -4,56 +4,63 @@
 
 # Retain360
 
-**ACADEMIC KNOWLEDGE WEB**
+### **Your degree isn't a checklist of forgotten semesters — it's one connected web.**
 
-*What you learned in 1st year shouldn't disappear by 4th year.*
+*What you learned in 1st year shouldn't quietly evaporate by 4th.*
 
-[![React](https://img.shields.io/badge/React-18-2C2725?style=flat-square&logo=react&logoColor=F1E4CC)](https://react.dev)
-[![Vite](https://img.shields.io/badge/Vite-6-798165?style=flat-square&logo=vite&logoColor=F1E4CC)](https://vitejs.dev)
-[![Router](https://img.shields.io/badge/React_Router-7-2C2725?style=flat-square&logo=reactrouter&logoColor=F1E4CC)](https://reactrouter.com)
-[![State](https://img.shields.io/badge/state-useState_+_Context-798165?style=flat-square)](#the-state-model)
-[![Backend](https://img.shields.io/badge/backend-none_–_mock_data-2C2725?style=flat-square)](#the-data-layer)
-[![License](https://img.shields.io/badge/license-MIT-798165?style=flat-square)](LICENSE)
+<br/>
+
+[![React](https://img.shields.io/badge/React-18-2C2725?style=for-the-badge&logo=react&logoColor=F1E4CC)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-6-798165?style=for-the-badge&logo=vite&logoColor=F1E4CC)](https://vitejs.dev)
+[![React Router](https://img.shields.io/badge/Router-v7-2C2725?style=for-the-badge&logo=reactrouter&logoColor=F1E4CC)](https://reactrouter.com)
+[![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-2-798165?style=for-the-badge&logo=redux&logoColor=F1E4CC)](https://redux-toolkit.js.org)
+[![Vitest](https://img.shields.io/badge/Tests-68_Passing-5F6750?style=for-the-badge&logo=vitest&logoColor=F1E4CC)](#testing)
+[![License](https://img.shields.io/badge/License-MIT-2C2725?style=for-the-badge)](LICENSE)
+
+<br/>
+
+[The Idea](#-the-idea) · [Quick Start](#-quick-start) · [60-Second Demo](#-60-second-demo-script) · [Features](#-feature-tour) · [Architecture](#-architecture) · [Viva Prep](#-viva-prep)
 
 </div>
 
 ---
 
-## Table of Contents
+## 🧠 The Idea
 
-- [The Idea](#the-idea)
-- [Quick Start](#quick-start)
-- [Testing](#testing)
-- [Build & Deployment](#build--deployment)
-- [60-Second Demo Script](#60-second-demo-script)
-- [What Makes It Interactive](#what-makes-it-interactive)
-- [Architecture](#architecture)
-- [The State Model](#the-state-model)
-- [The Data Layer](#the-data-layer)
-- [Component Reference](#component-reference)
-- [Design System](#design-system)
-- [Keyboard Shortcuts](#keyboard-shortcuts)
-- [Team Workflow](#team-workflow)
-- [Viva Prep](#viva-prep-)
-- [Roadmap](#roadmap)
+Universities teach in neat, sealed semester boxes. You pass **Matrices** in Sem 1, pack it away, and two years later **Neural Networks** wonders why nobody remembers matrix multiplication.
 
----
+**Retain360 draws the lines between those boxes:**
 
-> **Notes module:** see [docs/NOTES_MODULE.md](docs/NOTES_MODULE.md) for how the My Notes part (Context, hooks, form, routing) works.
-
-## The Idea
-
-Universities teach in isolated semester boxes. Retain360 draws the lines between the boxes:
-
-> **Matrices** (Sem 1) → **Matrix Multiplication** (Sem 1) → **Neural Networks** (Sem 3) → **Deep Learning** (Sem 4)
+> `Matrices (SEM 1)` → `Matrix Multiplication (SEM 1)` → `Neural Networks (SEM 3)` → `Deep Learning (SEM 4)`
 >
-> Four concepts. Three semesters. One chain of knowledge.
+> *Four concepts. Three semesters. One unbroken chain of knowledge.*
 
-When you select a concept, Retain360 lights up everything it was *built on* and everything it will be *used in* — and shows you which prerequisites are fading from memory.
+Click any concept on the map and two things happen at once:
+1. **Everything it was built on** (ancestors) and **everything it unlocks** (descendants) lights up across semesters — while unrelated topics dim out of the way.
+2. **Knowledge Debt** flags any prerequisite whose retention dropped below `50%`, so you fix weak foundations *before* they topple what's built on top.
 
 ---
 
-## Quick Start
+## ✨ Feature Tour
+
+| Surface | Route | What you can do there |
+|---|---|---|
+| **Landing Showcase** | `/` | Editorial front door with live dataset stats, animated chain specimen, per-semester health bars & quick launch |
+| **Dashboard** | `/dashboard` | Personal study pulse: Knowledge Health meter, Today's Focus, smart revision tabs, activity feed & notifications |
+| **Knowledge Web** | `/knowledge` | Interactive 36-concept map with drag-pan, cursor/pinch zoom, semester & subject filters, bookmark/master toggles & inspector |
+| **Memory Health** | `/memory` | Visual retention breakdown across Strong (`>=75%`), Steady (`55–74%`), and Fading (`<55%`) concepts |
+| **My Notes** | `/notes` | Masonry paper-card library with live search, 4-way filters, pins, slide-over drawer, full note pages & REST persistence |
+| **Subjects** | `/subjects` | Browse all 8 subjects across 4 semesters and jump straight into a pre-filtered Knowledge Web |
+| **Global Search** | `/search` | Instant `⌘K` / URL-synced (`?q=`) concept & notes search with live Wikipedia quick-reference cards |
+| **Profile** | `/profile` | Student academic snapshot and per-subject strength overview |
+
+> 📚 **Notes deep-dive:** See [docs/NOTES_MODULE.md](docs/NOTES_MODULE.md) for the Notes architecture, hooks, form validation, and REST sync details.
+
+---
+
+## 🚀 Quick Start
+
+### 1. Run the Frontend
 
 ```bash
 git clone https://github.com/gilldilshaan/Retain360.git
@@ -62,458 +69,269 @@ npm install
 npm run dev        # → http://localhost:5173
 ```
 
-The concept data lives in [`src/data/`](src/data). The Notes module talks to the REST API in [`backend/`](backend) (`cd backend && npm install && npm start`), and the Search page pulls concept summaries from the public Wikipedia REST API.
+### 2. Optional: Run the Notes Backend
 
----
-
-## Testing
-
-Tests use **Vitest + React Testing Library** (Jest-compatible API, jsdom environment).
+The Notes library works out of the box with local sample data + `localStorage`, or connects to the Express 5 + MySQL API in [`backend/`](backend):
 
 ```bash
-npm test           # watch mode
-npm run test:run   # run once (CI)
+cd backend
+npm install
+node server.js     # → http://localhost:5001 (override with VITE_API_URL)
 ```
 
-| Test file | Type | What it checks |
-|---|---|---|
-| `src/components/__tests__/SearchPage.test.jsx` | UI / integration | controlled input, debounce, `?q=` URL sync, empty state, clear filters |
-| `src/components/__tests__/Dashboard.test.jsx` | UI / integration | stats, revision tabs (`aria-selected`), navigation, callbacks, NaN guard |
-| `src/context/__tests__/AppContext.test.jsx` | unit + integration | `deriveStatus`, provider guard, review +14 (capped at 100), `goToConcept` |
-| `src/components/search/__tests__/ConceptSummary.test.jsx` | async UI | REST states: loading, success, empty (404), error + retry (fetch mocked) |
-| `src/components/notes/__tests__/*` | unit / UI | note editor, note form validation |
+Copy `.env.example` if you want to point `VITE_API_URL` at a custom backend URL.
 
 ---
 
-## Build & Deployment
+## 🧪 Testing
+
+Tested with **Vitest + React Testing Library** in a `jsdom` environment — **9 test files, 68 tests**:
 
 ```bash
-npm run build      # production build -> dist/ (lazy pages are split into separate chunks)
-npm run preview    # serve dist/ locally
+npm test           # watch mode while building
+npm run test:run   # single CI pass
 ```
-
-**Vercel:** import the GitHub repo -> framework preset **Vite** -> deploy. `vercel.json` rewrites every path to `index.html`, so deep links like `/search?q=sql` or `/notes/3` work after a refresh.
-
-**Environment variables:** copy `.env.example`. Set `VITE_API_URL` in Vercel (Settings -> Environment Variables) to the deployed backend URL. Without it, the Notes API defaults to `http://localhost:5001`.
-
----
-
-## 60-Second Demo Script
-
-This is the exact flow to run in an evaluation. Every step is real state, not a video.
-
-```mermaid
-flowchart LR
-    A["Dashboard<br/>Explore Connection"] --> B["Knowledge Map<br/>Neural Networks selected"]
-    B --> C["Prerequisite chain<br/>lights up"]
-    C --> D["Inspector:<br/>Built On + Debt 42%"]
-    D --> E["Click Matrix<br/>Multiplication"]
-    E --> F["Quick Refresh<br/>modal + 2×2 example"]
-    F --> G["Mark as Reviewed<br/>42% → 56%"]
-    G --> H["Debt disappears<br/>toast + lineage"]
-```
-
-| Step | You do | React does |
-|:---:|---|---|
-| 0 | Land on the marketing page | scroll-reveals fire via one IntersectionObserver |
-| 1 | Click **Launch Map** or **Open App** | `navigate()` into the app shell |
-| 2 | On Dashboard, click **Explore Connection →** | `goToConcept()` sets `selectedId` + navigates |
-| 3 | Map opens | graph pans to the node via `viewRef.focusOn()` |
-| 4 | Watch the graph | unrelated nodes dim, two chains glow |
-| 5 | Read inspector | **Built On**: MM · Derivatives · Functions · Probability |
-| 6 | Spot **Knowledge Debt** | `retention < 50` → Matrix Multiplication 42% |
-| 7 | Click the MM node | inspector swaps via conditional rendering |
-| 8 | **Quick Refresh** | modal opens (`refreshId` state) |
-| 9 | **Mark as Reviewed** | `retentionOverrides` updates → 56%, debt gone, toast fires |
-
----
-
-## What Makes It Interactive
-
-| Interaction | Where | Powered by |
-|---|---|---|
-| Search concepts | press `⌘K` / `Ctrl+K` anywhere on the map | controlled input + `.filter()` |
-| Select a node | click / keyboard focus | `selectedId` lifted to App |
-| Hover a node | tooltip with subject + retention | `hoveredId` |
-| Transitive highlighting | ancestors & descendants light up | `relatedChainIds()` walk |
-| **Drag to pan** | grab any empty canvas space | pointer capture + `{ tx, ty }` deltas |
-| **Cursor-anchored zoom** | scroll wheel over the map | world-point stays under the cursor (`tx = px − wx·s′`) |
-| **Double-click** | empty canvas space | fits the whole map to view |
-| Zoom HUD | bottom-right of the map | live `%` readout from `view.s` |
-| Semester / Subject filters | toolbar dropdowns | derived `visibleConcepts` |
-| Edge toggles | Prerequisites / Related Concepts switches | boolean state + dashed strokes |
-| Reset Filters | one click back to defaults | plain setter calls |
-| Quick Refresh modal | review a fading concept | Escape key + backdrop close |
-| Retention update | Mark as Reviewed | `42% → 56%`, debt auto-clears |
-| Cross-page deep links | Dashboard / Notes / Health / Subjects cards | `goToConcept(id)` |
-| Scroll reveals | Landing page sections | IntersectionObserver + `.in` class |
-| Pin & filter notes | My Notes library | `pinnedIds` array + 4 combobox filters |
-| Note drawer | click any paper card | slide-over with tags + related-note jumping |
 
 <details>
-<summary><b>Why is the highlight "transitive"?</b></summary>
-<br>
-Selecting <i>Neural Networks</i> doesn't just highlight direct neighbours.
-A tiny breadth-first walk collects <b>every</b> concept reachable by following
-<code>prerequisites[]</code> upward and <code>usedIn[]</code> downward — so
-Matrices (Sem 1) glows even though it only touches NN through two hops.
+<summary><b>See all 9 test suites</b></summary>
 
-```js
-// src/data/connections.js — the whole trick, ~15 lines
-export function relatedChainIds(id) {
-  const seen = new Set([id])
-  const queue = [id]
-  while (queue.length > 0) {
-    const current = conceptsById[queue.pop()]
-    for (const p of current.prerequisites || [])
-      if (!seen.has(p)) { seen.add(p); queue.push(p) }
-    for (const u of current.usedIn || [])
-      if (!seen.has(u)) { seen.add(u); queue.push(u) }
-  }
-  return seen
-}
-```
+| Test file | Focus |
+|---|---|
+| [`src/data/__tests__/graphLogic.test.js`](src/data/__tests__/graphLogic.test.js) | Directional `relatedChainIds`, edge integrity, `findDebt`, `buildLineage` |
+| [`src/components/__tests__/KnowledgeGraph.test.jsx`](src/components/__tests__/KnowledgeGraph.test.jsx) | Node rendering, selection, chain dimming/highlighting, `aria-pressed`, `RetentionIndicator` meter |
+| [`src/components/__tests__/Dashboard.test.jsx`](src/components/__tests__/Dashboard.test.jsx) | Live stats, revision tabs (`aria-selected`), navigation, NaN guard |
+| [`src/components/__tests__/SearchPage.test.jsx`](src/components/__tests__/SearchPage.test.jsx) | Controlled search, debounce timing, `?q=` URL sync, empty state, filter reset |
+| [`src/components/search/__tests__/ConceptSummary.test.jsx`](src/components/search/__tests__/ConceptSummary.test.jsx) | Wikipedia REST API states: loading, success, 404 empty, error + retry |
+| [`src/context/__tests__/AppContext.test.jsx`](src/context/__tests__/AppContext.test.jsx) | `deriveStatus`, provider guard, `+14` review cap at `100`, `goToConcept` |
+| [`src/components/notes/__tests__/NoteEditor.test.jsx`](src/components/notes/__tests__/NoteEditor.test.jsx) | Markdown/content editor behavior |
+| [`src/components/notes/__tests__/NoteFormModal.test.jsx`](src/components/notes/__tests__/NoteFormModal.test.jsx) | Validation rules and valid note submission |
+| [`src/components/notes/__tests__/validation.test.js`](src/components/notes/__tests__/validation.test.js) | Note form validation unit checks |
+
 </details>
 
 ---
 
-## Architecture
+## 🎬 60-Second Demo Script
 
-One rule: **state that crosses pages lives in `App.jsx`; each page keeps only its tiny local UI state** (e.g. the notes library's search box and pins).
+Every step below runs on real application state — zero pre-recorded tricks:
+
+```mermaid
+flowchart LR
+    A["Dashboard<br/>Explore Connection"] --> B["Knowledge Web<br/>Neural Networks"]
+    B --> C["Lineage Glows<br/>Sem 1 → Sem 4"]
+    C --> D["Debt Flagged<br/>Matrix Mult · 42%"]
+    D --> E["Quick Refresh<br/>2×2 Example"]
+    E --> F["Mark Reviewed<br/>42% → 56%"]
+    F --> G["Debt Cleared<br/>Toast + Activity"]
+```
+
+| Step | You do | Under the hood |
+|:---:|---|---|
+| **0** | Open `/` | Editorial landing page reveals sections on scroll via `IntersectionObserver` |
+| **1** | Click **Launch Map** | Enters the app shell at `/knowledge` |
+| **2** | Or start on `/dashboard` → **Explore in Web** | `goToConcept()` sets `selectedId` and routes to `/knowledge` |
+| **3** | Map centers the node | `viewRef.current.focusOn(id)` pans smoothly to the target |
+| **4** | Watch the graph react | Unrelated nodes dim; ancestors + descendants light up with flowing edges |
+| **5** | Check **Knowledge Debt** | `findDebt()` spots **Matrix Multiplication** at `42%` (`< 50%`) |
+| **6** | Click **Quick Refresh** | Opens `RefreshModal` with a worked 2×2 matrix example |
+| **7** | Click **Mark as Reviewed** | `retentionOverrides` bumps `42% → 56%`, debt disappears, toast fires, Dashboard activity logs it |
+
+---
+
+## 🕹️ Controls & Interactions
+
+| Input | Action |
+|---|---|
+| `⌘K` / `Ctrl+K` | Toggle concept search overlay on the map (or jump to `/search`) |
+| **Drag** (mouse or touch) | Pan freely across the knowledge canvas |
+| **Scroll** / **Pinch** | Cursor-anchored zoom on desktop · two-finger pinch zoom on mobile |
+| **Double-click** canvas | Fit the entire 4-semester web into view |
+| `Tab` / `Enter` / `Space` | Navigate and select nodes, chips, and lineage steps with keyboard |
+| `Esc` | Dismiss search overlay, drawer, or refresh modal |
+
+<details>
+<summary><b>How directional lineage highlighting works (<code>relatedChainIds</code>)</b></summary>
+
+Selecting *Neural Networks* doesn't blindly flood-fill across every neighbor (which would light up half the degree). Instead, [`relatedChainIds`](src/data/connections.js) walks `prerequisites` **strictly upward** and `usedIn` **strictly downward** in two independent passes, skipping any missing IDs:
+
+```js
+// src/data/connections.js
+export function relatedChainIds(id) {
+  const seen = new Set([id])
+
+  const walk = (field) => {
+    const stack = [id]
+    while (stack.length > 0) {
+      const current = conceptsById[stack.pop()]
+      for (const next of current?.[field] || []) {
+        if (conceptsById[next] && !seen.has(next)) {
+          seen.add(next)
+          stack.push(next)
+        }
+      }
+    }
+  }
+
+  walk("prerequisites") // ancestors
+  walk("usedIn")        // descendants
+  return seen
+}
+```
+
+</details>
+
+---
+
+## 🏛️ Architecture
+
+Shared cross-page state lives in **`AppContext`** and the **Redux Toolkit store** (`notesSlice` + `conceptsSlice`), while pages own only local UI filters and modals. Lazy-loaded routes keep the initial bundle lean.
 
 ```mermaid
 graph TD
-    APP["App.jsx<br/>all shared state: selection · filters · retention"]
+    APP["App.jsx + AppContext<br/>selection · retentionOverrides · activities · refreshModal"]
+    STORE["Redux Store (store.js)<br/>notesSlice · conceptsSlice"]
 
-    APP -->|"active path"| SB["Sidebar"]
-    APP -->|"page meta"| TH["TopHeader"]
+    APP -->|"active route"| SB["Sidebar"]
+    APP -->|"page metadata"| TH["TopHeader"]
 
-    subgraph pages ["Routes (react-router-dom v7)"]
+    subgraph routes ["Routes (react-router-dom v7)"]
       L["LandingPage /"]
       D["Dashboard /dashboard"]
       M["KnowledgeMapPage /knowledge"]
       H["KnowledgeHealth /memory"]
-      N["NotesPage /notes"]
+      N["NotesPage /notes & :noteId"]
       S["SubjectsPage /subjects"]
+      SR["SearchPage /search"]
       P["ProfilePage /profile"]
     end
 
-    APP --> L & D & M & H & N & S & P
+    APP --> L & D & M & H & N & S & SR & P
+    STORE --> M & N
 
-    M --> GT["GraphToolbar"]
-    M --> KG["KnowledgeGraph"]
-    KG --> GN["GraphNode × 36"]
-    M --> CI["ConceptInspector"]
-    CI --> RI["RetentionIndicator"]
-    CI --> KL["KnowledgeLineage"]
-    CI --> KD["KnowledgeDebt"]
-    M --> SC["SearchConcepts ⌘K"]
-    N --> NH["NotesHeader"] & FB["FilterBar"] & NG["NotesGrid"] & NC["NoteCard"] & ND["NoteDrawer"]
-    APP --> RM["RefreshModal"]
+    M --> GT["GraphToolbar"] & GH["GraphHealth"] & KG["KnowledgeGraph"] & CI["ConceptInspector"] & SC["SearchConcepts ⌘K"]
+    CI --> RI["RetentionIndicator"] & KL["KnowledgeLineage"] & KD["KnowledgeDebt"]
 
     style APP fill:#798165,color:#F6EFDC,stroke:#2C2725
+    style STORE fill:#5F6750,color:#F6EFDC,stroke:#2C2725
     style M fill:#F1E4CC,stroke:#798165
 ```
 
-```text
-events bubble UP (onSelect, onRefresh, onReviewed…)
-props flow DOWN (concept, selected, lookup, handlers…)
-```
+### Data & Styling Layers
 
-### The State Model
+<details>
+<summary><b>Data files (<code>src/data/</code>) &nbsp;·&nbsp; 36 concepts · 8 subjects · 4 semesters · 14 starter notes</b></summary>
 
-Every piece of state in the app, in one table. Nothing hidden, nothing duplicated.
+| File | What it provides |
+|---|---|
+| [`concepts.js`](src/data/concepts.js) | 36 cross-linked concepts with semester, subject, retention & dependency links |
+| [`connections.js`](src/data/connections.js) | Deduplicated graph edge builder + directional `relatedChainIds()` |
+| [`positions.js`](src/data/positions.js) | Hand-tuned `(x, y)` coordinates aligned into 4 semester columns |
+| [`subjects.js`](src/data/subjects.js) | 8 subjects, 4 semester labels, and `subjectOf()` helper |
+| [`notes.js`](src/data/notes.js) | Concept-linked quick notes shown in the Inspector & Dashboard |
+| [`noteLibrary.js`](src/data/noteLibrary.js) | Starter dataset behind My Notes (`notesSlice` + `localStorage` persistence) |
+| [`profile.js`](src/data/profile.js) | Active student profile and current semester metadata |
 
-| State | Type | Changes when… |
-|---|---|---|
-| `selectedId` | `string \| null` | a node, chip, lineage step or search result is clicked |
-| `hoveredId` | `string \| null` | mouse enters/leaves a node |
-| `semesterFilter` | `"all" \| "1"…"4"` | toolbar dropdown changes |
-| `subjectFilter` | `"all" \| subject id` | toolbar dropdown or subject card click |
-| `showPrerequisites` | `boolean` | toggle switch flips |
-| `showRelated` | `boolean` | toggle switch flips |
-| `searchOpen` | `boolean` | `⌘K`, header button, or picking a result |
-| `refreshId` | `string \| null` | Quick Refresh clicked; cleared on close/review |
-| `retentionOverrides` | `{id: number}` | **Mark as Reviewed** (+14, capped at 100) |
-| `toast` | `string \| null` | review confirmed; auto-dismisses after 2.6s |
+</details>
 
-Derived, never stored twice:
+<details>
+<summary><b>Stylesheets (<code>src/styles/</code>) &nbsp;·&nbsp; 11 surface-scoped CSS files</b></summary>
 
-```text
-concepts          ← static mock data
-conceptsLive      ← concepts + retentionOverrides        (useMemo)
-visibleConcepts   ← conceptsLive filtered by sem+subject (useMemo)
-visibleConnections← edges whose BOTH endpoints are visible
-```
-
-### Styling
-
-One stylesheet per surface, imported once in `main.jsx` in cascade order.
-Every Notes-library rule is scoped under `.nlib`, so it can never leak into the app shell.
+Imported once in [`src/main.jsx`](src/main.jsx) in cascade order so design tokens always load first:
 
 | File | Owns |
 |---|---|
-| [`global.css`](src/styles/global.css) | design tokens, fonts, resets, focus rings, grain |
-| [`shell.css`](src/styles/shell.css) | app frame, sidebar, top header, buttons, modal, toast |
-| [`knowledge.css`](src/styles/knowledge.css) | graph toolbar, canvas, nodes, edges, inspector, ⌘K overlay |
-| [`dashboard.css`](src/styles/dashboard.css) | dashboard hero, stat cards, focus panel |
-| [`memory.css`](src/styles/memory.css) | Knowledge Health page |
+| [`global.css`](src/styles/global.css) | Design tokens, Google Fonts, shadows, spring timing, focus rings |
+| [`shell.css`](src/styles/shell.css) | App frame, sidebar, top header, buttons, modal, toast, mobile nav |
+| [`knowledge.css`](src/styles/knowledge.css) | Toolbar, health strip, canvas, nodes, edges, inspector, bottom sheet, `⌘K` search |
+| [`dashboard.css`](src/styles/dashboard.css) | Dashboard hero, stat cards, Today's Focus panel, lists |
+| [`memory.css`](src/styles/memory.css) | Memory / Knowledge Health page |
 | [`subjects.css`](src/styles/subjects.css) | Subjects page |
-| [`notes.css`](src/styles/notes.css) | Notes library (teammate UI) |
-| [`landing.css`](src/styles/landing.css) | marketing landing page |
-| [`profile.css`](src/styles/profile.css) | Profile page + dropdown menu |
+| [`notes.css`](src/styles/notes.css) | Scoped `.nlib` notes masonry grid, filters, slide-over drawer |
+| [`notes-extra.css`](src/styles/notes-extra.css) | Note form modal, editor & detail page |
+| [`search.css`](src/styles/search.css) | Dedicated `/search` page + Wikipedia summary card |
+| [`landing.css`](src/styles/landing.css) | Standalone `/` editorial landing page |
+| [`profile.css`](src/styles/profile.css) | Profile page + header profile menu |
 
----
-
-## The Data Layer
-
-Four small files. Relationships are declared **once** and connections are derived.
-
-```js
-// src/data/concepts.js — 36 concepts like this:
-{
-  id: "matrix-multiplication",
-  name: "Matrix Multiplication",
-  subject: "mathematics",
-  semester: 1,
-  retention: 42,            // ← drives status dot, bars, debt warnings
-  status: "fading",
-  prerequisites: ["matrices"],
-  usedIn: ["neural-networks", "cnn", "linear-regression"],
-}
-```
-
-| File | Exports |
-|---|---|
-| [`concepts.js`](src/data/concepts.js) | 36 concepts across 4 semesters, fully cross-linked |
-| [`connections.js`](src/data/connections.js) | edge builder + transitive `relatedChainIds()` |
-| [`positions.js`](src/data/positions.js) | hand-laid x/y coordinates (semester columns) |
-| [`subjects.js`](src/data/subjects.js) | subject list + semester labels |
-| [`notes.js`](src/data/notes.js) | concept-linked quick notes (inspector + dashboard) |
-| [`noteLibrary.js`](src/data/noteLibrary.js) | the 14-note library behind My Notes — tags, related topics, file types |
-| [`profile.js`](src/data/profile.js) | the signed-in student: name, initials, degree, semester |
-
----
-
-## Component Reference
-
-*Every section below expands — click to read.*
-
-<details>
-<summary><b>KnowledgeGraph</b> — curved edges, real pan/zoom, node buttons</summary>
-
-- World space: 1320×1050 units inside a transformed <code>&lt;div&gt;</code> (<code>translate + scale</code>)
-- <b>Drag to pan</b>: pointer capture on the canvas; a &gt;5px drag suppresses accidental deselection
-- <b>Cursor-anchored zoom</b>: non-passive wheel listener (React&rsquo;s is passive) keeps the world
-  point under your cursor pinned while the scale changes — clamped 0.22×–2.6×
-- Edges are quadratic béziers bowed alternately; highlighted chains get <b>flowing dashes</b>
-  that travel prerequisite → concept
-- Nodes are real <code>&lt;button&gt;</code>s that cascade in on mount and pulse when selected;
-  double-click empty space fits the map, and a mono HUD shows live zoom %
-- Exposes <code>zoomIn / zoomOut / fit / reset / focusOn</code> to the toolbar through <code>viewRef</code>
-</details>
-
-<details>
-<summary><b>NotesPage — the teammate library, integrated</b></summary>
-
-Seven small components under <code>components/notes/</code>: header with recent searches,
-a four-way FilterBar (subject · semester · type · pinned), a masonry grid of folded-corner
-paper documents in three heights and four colour variants, a sage slide-over drawer with
-tags + related-note jumping, an empty state, and file-type icons. All state lives in
-<code>NotesPage.jsx</code>; data comes from <code>noteLibrary.js</code> so it can be swapped for an API later.
-Every CSS rule is scoped under <code>.nlib</code> and two colliding class names were renamed
-<code>nl-*</code> so nothing leaks into — or out of — the app shell.
-</details>
-
-<details>
-<summary><b>ConceptInspector</b> — the intelligent side panel</summary>
-
-Empty state (constellation illustration) until something is selected. Then:
-header → <code>RetentionIndicator</code> → Built On chips → Used Later In chips →
-<code>KnowledgeLineage</code> → <code>KnowledgeDebt</code> → notes list → description → footer action.
-Every chip and lineage row is a button that re-selects that concept.
-</details>
-
-<details>
-<summary><b>KnowledgeLineage</b> — the signature element</summary>
-
-Walks up to 3 prerequisites and up to 3 dependents, then renders them as one vertical
-chain grouped under <code>SEM n</code> labels. Caption counts concepts vs semesters spanned —
-the whole product thesis in four lines of UI.
-</details>
-
-<details>
-<summary><b>RefreshModal</b> — state change you can see</summary>
-
-Opens for any concept. Shows a worked 2×2 matrix example for Matrix Multiplication.
-<b>Mark as Reviewed</b> bumps retention +14 → the parent recomputes <code>conceptsLive</code>
-→ the debt card vanishes → toast confirms → a Recent Activity entry appears on the Dashboard.
-</details>
-
-<details>
-<summary><b>LandingPage</b> — the premium front door</summary>
-
-Floating pill nav, editorial hero with the animated chain graphic, a stats band computed
-from mock data, an asymmetric bento of product features, a 3-step workflow, and a sage
-thesis band. Scroll-reveals run on one small IntersectionObserver that adds <code>.in</code>
-to <code>[data-reveal]</code> elements — the CSS handles the rest. Renders standalone at
-<code>/</code>, outside the app frame.
-</details>
-
-<details>
-<summary><b>The other pages</b></summary>
-
-- <b>Dashboard</b> — greeting hero with live Knowledge Health meter, 4 stat cards, a
-  <i>Today&rsquo;s Focus</i> document (semester + recommended revision side by side),
-  Needs Revision, Recent Notes, activity + notifications
-- <b>Knowledge Health</b> — average retention, strong/steady/fading counts, fading list with bars
-- <b>Subjects</b> — per-subject cards with counts; clicking opens the map pre-filtered
-- <b>Profile</b> — signed-in student (from <code>profile.js</code>), per-subject strength rows
 </details>
 
 ---
 
-## Design System
+## 🎨 Design System
 
-Warm parchment, sage ink, charcoal type. No blues, no gradients, no neon.
+Warm parchment, sage ink, amber alerts, and charcoal type — inspired by an academic field notebook rather than generic dark neon SaaS.
 
-| Swatch | Hex | Role |
+| Swatch | Token / Hex | Role |
 |---|---|---|
-| ▉ | `#F1E4CC` | page background, canvas, paper surfaces |
-| ▉ | `#798165` | accents, selected states, edges, buttons |
-| ▉ | `#2C2725` | headings, body text, borders, icons |
+| 🟨 | `--paper` · `#F1E4CC` | Primary canvas & warm paper backdrop |
+| 🍦 | `--paper-soft` · `#F6EEDA` | Elevated cards, inspector & document sheets |
+| 🌿 | `--sage` · `#798165` | Active nodes, primary actions, lineage highlights |
+| 🌲 | `--sage-deep` · `#5F6750` | Hover states, strong retention, focus contrast |
+| 🍯 | `--amber` · `#A97B4F` | Fading retention & knowledge debt cues |
+| 🖋️ | `--charcoal` · `#2C2725` | Headings, body copy, hairline borders & icons |
 
-Typography pairs **DM Serif Display** (editorial headings) with **IBM Plex Sans** (UI)
-and **IBM Plex Mono** (metadata, labels, numbers). Cards read as paper documents —
-thick borders, folded top-right corner, a slight lift-and-tilt on hover.
-Micro-labels are mono uppercase with wide letter-spacing.
-
----
-
-## Keyboard Shortcuts
-
-| Keys / Mouse | Action |
-|---|---|
-| `⌘K` / `Ctrl+K` | toggle concept search (map page) |
-| `Tab` | move through nodes, chips and controls |
-| `Enter` / `Space` | activate the focused node or chip |
-| `Esc` | close search panel, drawer or refresh modal |
-| `Scroll` on map | zoom anchored under the cursor |
-| `Drag` on map canvas | pan the whole web |
-| `Double-click` on map | fit everything to view |
+- **Display headings:** `DM Serif Display`
+- **Body & UI:** `IBM Plex Sans`
+- **Numbers, labels & telemetry:** `IBM Plex Mono`
 
 ---
 
-## Team Workflow
-
-```mermaid
-gitGraph
-    commit id: "base"
-    branch dev
-    checkout dev
-    commit id: "flagship map"
-    commit id: "notes + dashboard v2"
-    checkout main
-    merge dev id: "release"
-```
+## 📦 Build & Deployment
 
 ```bash
-git checkout dev                     # always branch from dev
-git checkout -b yourname/feature     # e.g. riya/memory-page
-# …build…
-git push -u origin yourname/feature  # then open a PR into dev
+npm run build      # production bundle → dist/ (route-level code splitting)
+npm run preview    # preview dist/ locally
 ```
 
-`main` holds the stable demo build. Features merge `feature → dev`, releases merge `dev → main`.
+- **Vercel-ready:** [`vercel.json`](vercel.json) rewrites all routes to `index.html` so deep links like `/knowledge`, `/search?q=sql`, or `/notes/3` work directly on refresh.
 
 ---
 
-## Viva Prep 
+## 🎓 Viva Prep
 
 <details>
-<summary><b>Q: Where does state live and why?</b></summary>
-Anything shared — selection, filters, retention overrides, toasts — lives in <code>App.jsx</code>
-because five components need it. Pages keep only local UI state (the notes library owns its
-search box, pins and drawer; the landing owns nothing). Rule of thumb: <i>lift it when two
-components need it</i>.
+<summary><b>Q: Where does state live — Context vs. Redux?</b></summary>
+
+Shared session/map state (`selectedId`, `retentionOverrides`, `activities`, `refreshId`, `goToConcept`) lives in [`AppContext.jsx`](src/context/AppContext.jsx). Persistent user collections — **Notes**, pins, recent searches (`notesSlice`), and concept **bookmarks / mastered IDs** (`conceptsSlice`) — live in the Redux Toolkit store ([`store.js`](src/store/store.js)).
 </details>
 
 <details>
-<summary><b>Q: How does the Dashboard reach a specific node on another route?</b></summary>
-<code>goToConcept(id)</code>: sets <code>selectedId</code>, calls <code>navigate("/knowledge")</code>,
-then <code>viewRef.current.focusOn(id)</code> pans the graph so the node is centred.
-State survives navigation because it belongs to App, not to either page.
+<summary><b>Q: How does Dashboard jump straight to a node on Knowledge Web?</b></summary>
+
+`goToConcept(id)` sets `selectedId`, navigates to `/knowledge`, and schedules `viewRef.current?.focusOn(id)` so the canvas pans smoothly to center the target node.
 </details>
 
 <details>
-<summary><b>Q: Why is there one stylesheet per page?</b></summary>
-The old single <code>app.css</code> grew past 2,500 lines. It was split by surface into nine files
-(<code>shell / knowledge / dashboard / memory / subjects / notes / landing / profile</code>) imported
-<b>once in <code>main.jsx</code></b>, in cascade order — so tokens always load first and no page can
-accidentally restyle another. Same rules, same order, smaller bundles.
+<summary><b>Q: Why use a ref (<code>viewRef</code>) for zoom and pan?</b></summary>
+
+`GraphToolbar` and `KnowledgeGraph` are siblings. Keeping `{ s, tx, ty }` inside `KnowledgeGraph` and exposing imperative helpers (`zoomIn`, `zoomOut`, `fit`, `reset`, `focusOn`) via `viewRef` avoids pushing high-frequency pan/zoom transforms up into global React state.
 </details>
 
 <details>
-<summary><b>Q: The Notes UI came from a teammate. How was it merged without breaking anything?</b></summary>
-Only the Notes pieces were taken — never their <code>App.jsx</code>. Their stylesheet lives in
-<code>notes.css</code> with every rule scoped under <code>.nlib</code>, two colliding class names were
-renamed to <code>nl-*</code>, fonts were remapped to our tokens, and their state logic moved
-verbatim into <code>NotesPage.jsx</code> reading from <code>noteLibrary.js</code>. Retain360 stayed the source of truth.
-</details>
+<summary><b>Q: What happens the instant you click "Mark as Reviewed"?</b></summary>
 
-<details>
-<summary><b>Q: Show me filter(), map() and find() earning their keep.</b></summary>
-<code>filter()</code> — visibleConcepts, notes results, needsAttention.<br/>
-<code>map()</code> — every node, edge, chip, note, activity row you can see.<br/>
-<code>find()</code> — hoveredConcept lookup, continueConcept, first weak prerequisite in findDebt.
-</details>
-
-<details>
-<summary><b>Q: Where is useEffect genuinely needed?</b></summary>
-Three places: the ⌘K global listener, the toast auto-dismiss timer,
-and Escape-key handling in the modal — all with proper cleanup functions.
-</details>
-
-<details>
-<summary><b>Q: Why a ref for zoom instead of state?</b></summary>
-Toolbar and graph are siblings. The transform is the graph's private concern, so the
-graph owns it and publishes methods (<code>fit()</code>, <code>focusOn()</code>) through a shared
-<code>viewRef</code>. Sibling communication without lifting transform math into App.
-</details>
-
-<details>
-<summary><b>Q: What happens on Mark as Reviewed — trace it.</b></summary>
-<code>handleReviewed</code> writes <code>{matrix-multiplication: 56}</code> into
-<code>retentionOverrides</code> → <code>conceptsLive</code> recomputes → inspector bar fills to 56%
-→ <code>findDebt()</code> finds nothing under 50% → debt card unmounts → toast sets and
-self-clears → Dashboard activity list grows. Six re-renders from one setState call.
+`handleReviewed(id)` writes `+14` (capped at `100`) into `retentionOverrides` → `conceptsLive` recomputes via `useMemo` → status updates via `deriveStatus()` → `findDebt()` re-evaluates → the debt card unmounts if retention is now `>= 50%` → toast confirms → a new entry is prepended to `activities` on the Dashboard.
 </details>
 
 ---
 
-## Roadmap
+## 🗺️ Roadmap
 
-- [x] Interactive knowledge graph with semester bands
-- [x] Concept inspector with lineage + debt detection
-- [x] Quick Refresh loop with visible state change
-- [x] Router + Dashboard + Notes + Health + Subjects + Profile
-- [x] Premium SaaS landing page with scroll reveals
-- [x] Teammate Notes library integrated (masonry documents, drawer, pins)
-- [x] Graph rebuilt: drag-pan, cursor zoom, flowing edges, HUD
-- [x] Per-page stylesheets (9 files, cascade-ordered)
-- [x] Responsive layout (desktop-first)
-- [ ] Spaced-repetition scheduling on top of `retentionOverrides`
-- [ ] Swap `noteLibrary.js` for a real API without touching components
-- [ ] Export map as PNG for study groups
+- [x] Interactive 36-concept Knowledge Web with semester bands & directional lineage
+- [x] Concept Inspector with Knowledge Debt alerts & Quick Refresh loop
+- [x] Full multi-page router with Dashboard, Memory Health, Subjects, Notes & Profile
+- [x] Redux Toolkit store (`notesSlice` + `conceptsSlice`) + Express/MySQL Notes backend
+- [x] Wikipedia REST integration on Global Search (`?q=` URL synced)
+- [x] Mobile-responsive Knowledge Web (touch pan, two-finger pinch zoom, bottom-sheet inspector)
+- [x] 68 automated Vitest + React Testing Library checks
+- [ ] Spaced-repetition interval scheduler on top of `retentionOverrides`
+- [ ] Export Knowledge Web snapshot as PNG for study groups
 
 ---
 
 <div align="center">
 
-**Built by Team Retain360** · B.Tech CSE (AI & ML) · Frontend Engineering project
+**Built with ☕ & curiosity by Team Retain360** · B.Tech CSE (AI & ML)
 
+*If your 1st-year notes ever saved your 4th-year self, you already get why this exists.*
 
 </div>
-## Memory Review Planner
-
-Retain360 helps students strengthen long-term knowledge retention through spaced repetition, concept review, and progress tracking.
