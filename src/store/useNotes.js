@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo } from "react"
+import { useCallback, useEffect, useMemo, useRef } from "react"
 import { useDispatch, useSelector } from "react-redux"
 
 import {
@@ -10,8 +10,6 @@ import {
   addRecentSearch as addRecentSearchAction,
   setRecentSearches as setRecentSearchesAction,
   setNotes,
-  setNotesLoading,
-  setNotesError,
   selectNotes,
   selectPinnedIds,
   selectRecentSearches,
@@ -28,8 +26,13 @@ import {
 
 import { saveFile, removeFile } from "../utils/fileStore.js"
 
+// Only attempt remote API calls when an explicit backend URL is configured.
+const HAS_BACKEND = Boolean(import.meta.env.VITE_API_URL)
+
 export function useNotes() {
   const dispatch = useDispatch()
+  const backendAvailableRef = useRef(HAS_BACKEND)
+  const syncedOnceRef = useRef(false)
 
   const notes = useSelector(selectNotes)
   const pinnedIds = useSelector(selectPinnedIds)
@@ -37,43 +40,53 @@ export function useNotes() {
   const notesStatus = useSelector(selectNotesStatus)
   const notesError = useSelector(selectNotesError)
 
-  // Fetch notes from MySQL when the hook is first used.
+  // Optionally sync notes from backend if VITE_API_URL is configured;
+  // otherwise keep the built-in sample library + localStorage notes.
   useEffect(() => {
-    if (notesStatus !== "idle") return
+    if (!HAS_BACKEND || syncedOnceRef.current) return
+    syncedOnceRef.current = true
 
     const loadNotes = async () => {
       try {
-        dispatch(setNotesLoading())
-
         const databaseNotes = await fetchNotes()
-
-        dispatch(setNotes(databaseNotes))
+        if (Array.isArray(databaseNotes) && databaseNotes.length > 0) {
+          dispatch(setNotes(databaseNotes))
+        }
       } catch (error) {
-        console.error("Could not load notes:", error)
-        dispatch(setNotesError(error.message))
+        console.warn("Backend unavailable, using local notes:", error.message)
+        backendAvailableRef.current = false
       }
     }
 
     loadNotes()
-  }, [dispatch, notesStatus])
+  }, [dispatch])
 
-  // CREATE a note in MySQL
+  // CREATE a note (backend if available, otherwise local Redux + localStorage)
   const addNote = useCallback(
     async (data, file) => {
-      const createdNote = await createNote(data)
-
-      if (file) {
-        await saveFile(createdNote.id, file)
+      if (backendAvailableRef.current) {
+        try {
+          const createdNote = await createNote(data)
+          if (file) await saveFile(createdNote.id, file)
+          dispatch(addNoteAction(createdNote))
+          return createdNote
+        } catch (error) {
+          console.warn("Backend unavailable, saving note locally:", error.message)
+          backendAvailableRef.current = false
+        }
       }
 
-      dispatch(addNoteAction(createdNote))
-
-      return createdNote
+      const action = dispatch(addNoteAction(data))
+      const newNote = action.payload
+      if (file) {
+        await saveFile(newNote.id, file).catch(console.error)
+      }
+      return newNote
     },
     [dispatch]
   )
 
-  // UPDATE a note in MySQL
+  // UPDATE a note (backend if available, otherwise local Redux + localStorage)
   const updateNote = useCallback(
     async (id, data, fileChange) => {
       const existingNote = notes.find((note) => note.id === id)
@@ -86,35 +99,52 @@ export function useNotes() {
               size: fileChange.file.size,
             }
           : data.attachment ?? existingNote?.attachment ?? null
-const updatedNote = await updateNoteApi(id, {
-  ...existingNote,
-  ...data,
-  attachment,
-})
+
+      const nextData = { ...data, attachment }
+
+      if (backendAvailableRef.current) {
+        try {
+          const updatedNote = await updateNoteApi(id, {
+            ...existingNote,
+            ...nextData,
+          })
+          if (fileChange?.file) await saveFile(id, fileChange.file)
+          if (fileChange?.remove) await removeFile(id)
+          dispatch(updateNoteAction(id, updatedNote))
+          return updatedNote
+        } catch (error) {
+          console.warn("Backend unavailable, updating note locally:", error.message)
+          backendAvailableRef.current = false
+        }
+      }
 
       if (fileChange?.file) {
-        await saveFile(id, fileChange.file)
+        await saveFile(id, fileChange.file).catch(console.error)
       }
-
       if (fileChange?.remove) {
-        await removeFile(id)
+        await removeFile(id).catch(console.error)
       }
 
-      dispatch(updateNoteAction(id, updatedNote))
-
-      return updatedNote
+      dispatch(updateNoteAction(id, nextData))
+      return { ...existingNote, ...nextData, updated: "Just now" }
     },
     [dispatch, notes]
   )
 
-  // DELETE a note from MySQL
+  // DELETE a note (backend if available, otherwise local Redux + localStorage)
   const deleteNote = useCallback(
     async (id) => {
-      await deleteNoteApi(id)
+      if (backendAvailableRef.current) {
+        try {
+          await deleteNoteApi(id)
+        } catch (error) {
+          console.warn("Backend unavailable, deleting note locally:", error.message)
+          backendAvailableRef.current = false
+        }
+      }
 
       dispatch(deleteNoteAction(id))
-
-      await removeFile(id)
+      await removeFile(id).catch(console.error)
     },
     [dispatch]
   )
@@ -145,7 +175,7 @@ const updatedNote = await updateNoteApi(id, {
   // Find related notes
   const getRelatedNotes = useCallback(
     (note) =>
-      note.related
+      (note.related || [])
         .map((title) => notes.find((n) => n.title === title))
         .filter((n) => n !== undefined),
     [notes]

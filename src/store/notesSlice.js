@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit"
+import { NOTES } from "../data/noteLibrary.js"
 
 // Redux Toolkit slice = state + the functions (reducers) that change it.
 // It replaces the old NotesContext. It holds:
@@ -16,12 +17,31 @@ export const STORAGE_KEYS = {
   recentSearches: "retain360-recent",
 }
 
+const ONE_DAY = 24 * 60 * 60 * 1000
+
+// Sample notes say "3 weeks ago" (text). For sorting we need a real number.
+function textToTimestamp(text) {
+  const match = text?.match(/(\d+)\s*(day|week|month)/)
+  if (!match) return Date.now()
+
+  const amount = Number(match[1])
+  let days = 1
+  if (match[2] === "week") days = 7
+  if (match[2] === "month") days = 30
+
+  return Date.now() - amount * days * ONE_DAY
+}
+
+const startingNotes = NOTES.map((note) => ({
+  ...note,
+  updatedAt: textToTimestamp(note.updated),
+}))
 
 const defaultState = {
-  notes: [],
+  notes: startingNotes,
   pinnedIds: [1, 6],
   recentSearches: ["matrix", "gradient descent", "eigenvalues"],
-  notesStatus: "idle",
+  notesStatus: "succeeded",
   notesError: null,
 }
 // read one saved value, or use the default when nothing is saved / it is broken
@@ -37,11 +57,14 @@ function readSaved(key, fallback) {
 
 // used by store.js as the starting state
 export function loadNotesState() {
+  const savedNotes = readSaved(STORAGE_KEYS.notes, null)
+  const notes = Array.isArray(savedNotes) && savedNotes.length > 0 ? savedNotes : defaultState.notes
+
   return {
-    notes: [],
+    notes,
     pinnedIds: readSaved(STORAGE_KEYS.pinnedIds, defaultState.pinnedIds),
     recentSearches: readSaved(STORAGE_KEYS.recentSearches, defaultState.recentSearches),
-    notesStatus: "idle",
+    notesStatus: "succeeded",
     notesError: null,
   }
 }
