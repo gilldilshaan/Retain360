@@ -70,24 +70,15 @@ export default function KnowledgeGraph({
 
   useEffect(() => {
     fit()
-    const el = areaRef.current
-    if (!el || typeof ResizeObserver === "undefined") {
-      window.addEventListener("resize", fit)
-      return () => window.removeEventListener("resize", fit)
-    }
-    let lastW = el.clientWidth
-    let lastH = el.clientHeight
-    const observer = new ResizeObserver((entries) => {
-      const rect = entries[0]?.contentRect
-      if (!rect) return
-      if (Math.abs(rect.width - lastW) > 12 || Math.abs(rect.height - lastH) > 12) {
-        lastW = rect.width
-        lastH = rect.height
+    let lastWidth = window.innerWidth
+    const onResize = () => {
+      if (Math.abs(window.innerWidth - lastWidth) > 40) {
+        lastWidth = window.innerWidth
         fit()
       }
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
+    }
+    window.addEventListener("resize", onResize)
+    return () => window.removeEventListener("resize", onResize)
   }, [fit])
 
   /* ── cursor-anchored zoom ── */
