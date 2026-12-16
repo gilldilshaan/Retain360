@@ -10,6 +10,7 @@ import { useConcepts } from "../store/useConcepts"
 export default function ConceptInspector({
   concept,
   onSelectConcept,
+  onClose,
   onRefresh,
   lookup,
 }) {
@@ -40,9 +41,23 @@ export default function ConceptInspector({
   return (
     <aside className="inspector" aria-label="Concept inspector">
       <div className="inspector-head">
-        <span className="micro">{subjectOf(concept.subject)}</span>
+        <div className="inspector-head-top">
+          <span className="micro">{subjectOf(concept.subject)}</span>
+          <div className="inspector-head-actions">
+            <span className={`inspector-status ${status.toLowerCase()}`}>{status}</span>
+            {onClose && (
+              <button
+                type="button"
+                className="inspector-close"
+                onClick={onClose}
+                aria-label="Close concept inspector"
+              >
+                ×
+              </button>
+            )}
+          </div>
+        </div>
         <h2 className="inspector-title serif">{concept.name}</h2>
-        <span className="inspector-status pill">{status}</span>
         <p className="inspector-sub">
           Semester {concept.semester} · {subjectOf(concept.subject)}
         </p>

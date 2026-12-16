@@ -44,11 +44,14 @@ export default function KnowledgeGraph({
   selectConcept,
 }) {
   const areaRef = useRef(null)
+  const canvasRef = useRef(null)
   const [view, setView] = useState({ s: 0.62, tx: 0, ty: 0 })
   const [panning, setPanning] = useState(false)
 
-  // drag bookkeeping lives in refs so re-renders never interrupt a gesture
-  const drag = useRef({ active: false, startX: 0, startY: 0, baseTx: 0, baseTy: 0, moved: 0 })
+  // drag + multi-touch pinch bookkeeping live in refs so re-renders never interrupt gestures
+  const drag = useRef({ active: false, pointerId: null, startX: 0, startY: 0, baseTx: 0, baseTy: 0, moved: 0 })
+  const pointers = useRef(new Map())
+  const pinch = useRef(null)
 
   /* ── fit to viewport ── */
   const fit = useCallback(() => {
@@ -57,7 +60,7 @@ export default function KnowledgeGraph({
     const vh = el?.clientHeight || 640
     const bw = BOUNDS.maxX - BOUNDS.minX
     const bh = BOUNDS.maxY - BOUNDS.minY
-    const s = Math.min(vw / bw, vh / bh) * 0.96
+    const s = Math.max(MIN_SCALE, Math.min(vw / bw, vh / bh) * 0.96)
     setView({
       s,
       tx: (vw - bw * s) / 2 - BOUNDS.minX * s,
@@ -67,6 +70,24 @@ export default function KnowledgeGraph({
 
   useEffect(() => {
     fit()
+    const el = areaRef.current
+    if (!el || typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", fit)
+      return () => window.removeEventListener("resize", fit)
+    }
+    let lastW = el.clientWidth
+    let lastH = el.clientHeight
+    const observer = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect
+      if (!rect) return
+      if (Math.abs(rect.width - lastW) > 12 || Math.abs(rect.height - lastH) > 12) {
+        lastW = rect.width
+        lastH = rect.height
+        fit()
+      }
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [fit])
 
   /* ── cursor-anchored zoom ── */
@@ -130,15 +151,33 @@ export default function KnowledgeGraph({
     }
   }, [viewRef, zoomAroundCenter, fit, onClear, focusOn])
 
-  /* ── drag to pan ── */
+  /* ── drag to pan & two-finger pinch to zoom ── */
   const onPointerDown = (e) => {
-    if (e.button !== 0) return
+    if (e.pointerType === "mouse" && e.button !== 0) return
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+    if (pointers.current.size === 2) {
+      const [p1, p2] = Array.from(pointers.current.values())
+      const rect = areaRef.current?.getBoundingClientRect()
+      if (rect) {
+        pinch.current = {
+          dist: Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1,
+          midX: (p1.x + p2.x) / 2 - rect.left,
+          midY: (p1.y + p2.y) / 2 - rect.top,
+        }
+      }
+      drag.current.active = false
+      setPanning(false)
+      return
+    }
+
     // Only start a pan when the empty canvas itself is pressed. If a node
     // (or anything inside it) is the target, let that element keep the
     // pointer — capturing it here swallows its click so nodes never select.
-    if (e.target !== e.currentTarget) return
+    if (e.target !== canvasRef.current && e.target !== areaRef.current) return
     drag.current = {
       active: true,
+      pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
       baseTx: view.tx,
@@ -146,20 +185,56 @@ export default function KnowledgeGraph({
       moved: 0,
     }
     setPanning(true)
-    e.currentTarget.setPointerCapture(e.pointerId)
+    e.currentTarget.setPointerCapture?.(e.pointerId)
   }
 
   const onPointerMove = (e) => {
-    if (!drag.current.active) return
+    if (pointers.current.has(e.pointerId)) {
+      pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    }
+
+    if (pointers.current.size === 2 && pinch.current) {
+      const [p1, p2] = Array.from(pointers.current.values())
+      const rect = areaRef.current?.getBoundingClientRect()
+      if (!rect) return
+      const nextDist = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1
+      const nextMidX = (p1.x + p2.x) / 2 - rect.left
+      const nextMidY = (p1.y + p2.y) / 2 - rect.top
+      const factor = nextDist / pinch.current.dist
+      const prevMidX = pinch.current.midX
+      const prevMidY = pinch.current.midY
+
+      setView((prev) => {
+        const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, prev.s * factor))
+        const wx = (prevMidX - prev.tx) / prev.s
+        const wy = (prevMidY - prev.ty) / prev.s
+        return {
+          s: nextScale,
+          tx: nextMidX - wx * nextScale,
+          ty: nextMidY - wy * nextScale,
+        }
+      })
+
+      pinch.current = { dist: nextDist, midX: nextMidX, midY: nextMidY }
+      return
+    }
+
+    if (!drag.current.active || drag.current.pointerId !== e.pointerId) return
     const dx = e.clientX - drag.current.startX
     const dy = e.clientY - drag.current.startY
     drag.current.moved = Math.abs(dx) + Math.abs(dy)
     setView((prev) => ({ ...prev, tx: drag.current.baseTx + dx, ty: drag.current.baseTy + dy }))
   }
 
-  const onPointerUp = () => {
-    drag.current.active = false
-    setPanning(false)
+  const onPointerUp = (e) => {
+    pointers.current.delete(e.pointerId)
+    if (pointers.current.size < 2) {
+      pinch.current = null
+    }
+    if (drag.current.pointerId === e.pointerId || pointers.current.size === 0) {
+      drag.current.active = false
+      setPanning(false)
+    }
   }
 
   /* ── derived data ── */
@@ -191,8 +266,17 @@ export default function KnowledgeGraph({
   }
 
   return (
-    <div className={`graph-area${panning ? " panning" : ""}`} ref={areaRef}>
+    <div
+      className={`graph-area${panning ? " panning" : ""}`}
+      ref={areaRef}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onPointerLeave={onPointerUp}
+    >
       <div
+        ref={canvasRef}
         className="graph-canvas"
         role="application"
         aria-label="Knowledge graph"
@@ -202,10 +286,6 @@ export default function KnowledgeGraph({
           if (e.target === e.currentTarget) onClear?.()
         }}
         onDoubleClick={fit}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerLeave={onPointerUp}
         style={{
           width: WORLD_W,
           height: WORLD_H,

@@ -278,6 +278,7 @@ export default function KnowledgeMapPage({
           key={selectedId || "empty"}
           concept={selectedConcept}
           onSelectConcept={setSelectedId}
+          onClose={() => setSelectedId(null)}
           onRefresh={onRefresh}
           lookup={conceptsLiveById}
         />

@@ -356,6 +356,7 @@ background:
     left: 12px; right: 12px;
     width: auto;
     top: 64px;
+    z-index: 50;
   }
   .legend { display: none; }
 }
