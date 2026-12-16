@@ -27,6 +27,8 @@ export default function NotesPage() {
     recentSearches,
     setRecentSearches,
     addRecentSearch,
+    notesStatus,
+    notesError,
     addNote,
     updateNote,
     deleteNote,
@@ -176,7 +178,14 @@ export default function NotesPage() {
         totalCount={notes.length}
       />
 
-      {filteredNotes.length > 0 ? (
+      {notesStatus === "loading" ? (
+        <p className="page-loading" role="status">Loading notes…</p>
+      ) : notesStatus === "failed" ? (
+        <div className="nl-empty" role="alert">
+          <h3>Couldn't load notes</h3>
+          <p className="empty-sub">{notesError}</p>
+        </div>
+      ) : filteredNotes.length > 0 ? (
         <>
           <NotesGrid
             notes={filteredNotes.slice(0, visibleNotes)}

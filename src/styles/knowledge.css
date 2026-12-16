@@ -641,3 +641,17 @@
 }
 
 
+
+
+/* == bookmark / master icons (node + inspector) == */
+.node-actions { margin-left: auto; display: flex; gap: 6px; align-self: flex-start; }
+.node-action-btn { cursor: pointer; font-size: 13px; line-height: 1; color: var(--ink-soft); opacity: 0.5; transition: opacity var(--fast) var(--ease), color var(--fast) var(--ease); }
+.node-action-btn:hover { opacity: 1; }
+.node-action-btn.on { opacity: 1; color: var(--sage-deep); }
+.g-node.selected .node-action-btn { color: #f6efdc; }
+.inspector-action-icons { display: flex; gap: 8px; }
+.inspector-action-btn { width: 38px; height: 38px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: transparent; color: var(--charcoal); font-size: 17px; cursor: pointer; transition: background var(--fast) var(--ease), color var(--fast) var(--ease); }
+.inspector-action-btn:hover { background: var(--paper-soft); }
+.inspector-action-btn.on { background: var(--sage); border-color: var(--sage-deep); color: var(--paper-soft); }
+
+

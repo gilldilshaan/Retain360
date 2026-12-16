@@ -44,19 +44,27 @@ export const connections = buildConnections()
 export const connectionType = (type) =>
   ({ prerequisite: "Prerequisite", "used in": "Used in", related: "Related" }[type] || type)
 
-// Every concept connected to `id`, directly or through other concepts —
-// walk prerequisites upward and usedIn links downward until nothing new
-// is found. Returns a Set of ids (including `id` itself).
+// Every concept in the chain of `id`: walk prerequisites UPWARD (what it was
+// built on) and usedIn DOWNWARD (what it leads to), each in its own direction,
+// so unrelated branches stay out of the chain. Ids that are not real concepts
+// are skipped. Returns a Set of ids (including `id` itself).
 export function relatedChainIds(id) {
   const seen = new Set([id])
-  const queue = [id]
-  while (queue.length > 0) {
-    const current = conceptsById[queue.pop()]
-    if (!current) continue
-    for (const prereq of current.prerequisites || [])
-      if (!seen.has(prereq)) { seen.add(prereq); queue.push(prereq) }
-    for (const later of current.usedIn || [])
-      if (!seen.has(later)) { seen.add(later); queue.push(later) }
+
+  const walk = (field) => {
+    const stack = [id]
+    while (stack.length > 0) {
+      const current = conceptsById[stack.pop()]
+      for (const next of current?.[field] || []) {
+        if (conceptsById[next] && !seen.has(next)) {
+          seen.add(next)
+          stack.push(next)
+        }
+      }
+    }
   }
+
+  walk("prerequisites") // ancestors
+  walk("usedIn") // descendants
   return seen
 }

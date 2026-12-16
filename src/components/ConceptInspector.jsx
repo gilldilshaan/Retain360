@@ -122,40 +122,24 @@ export default function ConceptInspector({
 
       <div className="inspector-foot">
         <div className="inspector-action-icons">
-          {isBookmarked(concept.id) ? (
-            <button
-              title="Unbookmark"
-              className="inspector-action-btn"
-              onClick={() => unbookmarkConcept(concept.id)}
-            >
-             ☆
-            </button>
-          ) : (
-            <button
-              title="Bookmark"
-              className="inspector-action-btn"
-              onClick={() => bookmarkConcept(concept.id)}
-            >
-             ☆
-            </button>
-          )}
-          {isMastered(concept.id) ? (
-            <button
-              title="Unmaster"
-              className="inspector-action-btn"
-              onClick={() => unmasterConcept(concept.id)}
-            >
-             ★
-            </button>
-          ) : (
-            <button
-              title="Master"
-              className="inspector-action-btn"
-              onClick={() => masterConcept(concept.id)}
-            >
-             ★
-            </button>
-          )}
+          <button
+            type="button"
+            title={isBookmarked(concept.id) ? "Unbookmark" : "Bookmark"}
+            aria-pressed={isBookmarked(concept.id)}
+            className={`inspector-action-btn${isBookmarked(concept.id) ? " on" : ""}`}
+            onClick={() => (isBookmarked(concept.id) ? unbookmarkConcept(concept.id) : bookmarkConcept(concept.id))}
+          >
+            {isBookmarked(concept.id) ? "★" : "☆"}
+          </button>
+          <button
+            type="button"
+            title={isMastered(concept.id) ? "Unmaster" : "Master"}
+            aria-pressed={isMastered(concept.id)}
+            className={`inspector-action-btn${isMastered(concept.id) ? " on" : ""}`}
+            onClick={() => (isMastered(concept.id) ? unmasterConcept(concept.id) : masterConcept(concept.id))}
+          >
+            {isMastered(concept.id) ? "✓" : "○"}
+          </button>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => onRefresh(concept.id)}>
           Quick Refresh

@@ -26,6 +26,7 @@ const conceptsSlice = createSlice({
     // Mark a concept as mastered (retention = 100%)
     masterConcept(state, action) {
       const id = action.payload
+      if (state.masteredIds.includes(id)) return
       state.masteredIds = [...state.masteredIds, id]
     },
 

@@ -336,16 +336,26 @@ function GraphNode({
         </span>
       </span>
       <span className="node-actions">
-        {isBookmarked ? (
-          <span title="Unbookmark" onClick={(e) => { e.stopPropagation(); unbookmarkConcept(concept.id) }} className="node-action-btn">☆</span>
-        ) : (
-          <span title="Bookmark" onClick={(e) => { e.stopPropagation(); bookmarkConcept(concept.id) }} className="node-action-btn">☆</span>
-        )}
-        {isMastered ? (
-          <span title="Unmaster" onClick={(e) => { e.stopPropagation(); unmasterConcept(concept.id) }} className="node-action-btn">★</span>
-        ) : (
-          <span title="Master" onClick={(e) => { e.stopPropagation(); masterConcept(concept.id) }} className="node-action-btn">★</span>
-        )}
+        <span
+          title={isBookmarked ? "Unbookmark" : "Bookmark"}
+          className={`node-action-btn${isBookmarked ? " on" : ""}`}
+          onClick={(e) => {
+            e.stopPropagation()
+            isBookmarked ? unbookmarkConcept(concept.id) : bookmarkConcept(concept.id)
+          }}
+        >
+          {isBookmarked ? "★" : "☆"}
+        </span>
+        <span
+          title={isMastered ? "Unmaster" : "Master"}
+          className={`node-action-btn${isMastered ? " on" : ""}`}
+          onClick={(e) => {
+            e.stopPropagation()
+            isMastered ? unmasterConcept(concept.id) : masterConcept(concept.id)
+          }}
+        >
+          {isMastered ? "✓" : "○"}
+        </span>
       </span>
     </button>
   )

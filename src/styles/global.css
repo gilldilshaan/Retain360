@@ -10,6 +10,7 @@
   --paper-soft: #f6eeda;
   --sage: #798165;
   --sage-deep: #5f6750;
+  --amber: #a97b4f;
   --charcoal: #2c2725;
   --ink-soft: #6b645c;
   --line: rgba(44, 39, 37, 0.14);
@@ -23,8 +24,17 @@
   --r-md: 12px;
   --r-lg: 16px;
 
+  --shadow-sm: 0 2px 8px rgba(44, 39, 37, 0.06), 0 1px 2px rgba(44, 39, 37, 0.04);
+  --shadow-md: 0 10px 28px rgba(44, 39, 37, 0.09), 0 2px 6px rgba(44, 39, 37, 0.05);
+  --shadow-lg: 0 22px 54px rgba(44, 39, 37, 0.13), 0 6px 16px rgba(44, 39, 37, 0.06);
+
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
   --fast: 180ms;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 * { box-sizing: border-box; }
